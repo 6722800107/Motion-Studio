@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Studio · MES 351</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* VOICE a calm teaching studio for MES 351: clear, friendly, exact
+   IDEA chapters across the top, inputs left, model with time plots centre, results or learning notes right, a timeline below
+   COLOUR navy header, white and pale-blue surfaces, blue accent; force red, velocity blue, acceleration green, energy orange
+   TYPE Inter for UI, JetBrains Mono for numbers */
+:root{color-scheme:light;--ac:#2563eb;--ac2:#1d4ed8;--acs:#e8f0fe;--navy:#0f2747;--soft:#f5f8fc;--bg:#ffffff;--ink:#14213d;--muted:#55627a;--line:#d5dfec;--grid:#eef3f9;--F:#d1263a;--V:#1b5ed6;--A:#0b8a52;--E:#e07b00;--P:#7a3fc0;--ok:#1f8a4c;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1;display:flex;flex-direction:column;background:var(--soft);color:var(--ink);font:15px/1.45 var(--ui,"Plus Jakarta Sans"),system-ui,sans-serif}
+.mono,.num input,td.n{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select,input{font:inherit;color:inherit}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--navy);color:#fff;padding:8px 14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:6px}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b,.brand small{outline:0}.brand b{display:block;letter-spacing:-.02em;font:800 18px/1.1 var(--ui,"Plus Jakarta Sans"),sans-serif;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;color:#a9bddc}
+.sel{min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 8px;max-width:100%;color:var(--ink)}
+.sp{flex:1}
+.hb{min-height:36px;border:1px solid #3a557d;border-radius:8px;background:transparent;color:#fff;cursor:pointer;padding:0 12px;font-weight:600}
+.hb:hover{background:#1c3a63}
+.hb.pri{background:var(--ac);border-color:var(--ac)}
+.hb.pri:hover{background:var(--ac2)}
+.modebar{display:flex;align-items:stretch;background:#fff;border-bottom:1px solid var(--line)}.mode{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 12px 6px 14px;border-right:1px solid var(--line);flex:none}.mode>span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.mode .seg button{min-height:30px;font-size:13px;padding:0 9px}.modebar .chap{border-bottom:0;flex:1;min-width:0}
+.chap{display:flex;gap:12px;align-items:flex-end;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 14px 0;scrollbar-width:thin}
+.grp{display:flex;flex-direction:column;gap:2px;flex:none}
+.grp>span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+.grp>div{display:flex;gap:2px}
+.tab{border:0;background:none;padding:7px 8px 8px;font-size:14.5px;border-bottom:3px solid transparent;cursor:pointer;font-weight:500;white-space:nowrap;color:var(--muted);border-radius:6px 6px 0 0}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab[aria-current=true]{color:var(--ac2);border-bottom-color:var(--ac);font-weight:700}
+.ib{min-height:36px;min-width:36px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;padding:0 11px;font-weight:600}
+.ib:hover{background:var(--acs);border-color:#b9cdf0}
+.ib[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #93b4f5;outline-offset:1px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:10px;padding:10px}
+.app.nor{grid-template-columns:300px minmax(0,1fr) 46px}
+.left,.right,.center{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;min-height:0;box-shadow:0 1px 2px rgba(20,33,61,.05)}
+.sec{border-bottom:1px solid var(--line);padding:12px 14px}
+.sec:last-child{border-bottom:0}
+.sec>h3{display:flex;justify-content:space-between;align-items:center;gap:8px;letter-spacing:-.01em;font:700 15.5px/1.25 var(--ui,"Plus Jakarta Sans"),sans-serif;margin:0 0 10px}
+.sec>h3 button{border:0;background:none;font-size:18px;cursor:pointer;padding:0 4px;min-height:28px;color:var(--muted)}
+.sec.shut>:not(h3){display:none}
+.hint{margin:0 0 6px;color:var(--muted);font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:8px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.ctl label{font-weight:500;font-size:14px}
+.num{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--muted);font-size:13px}
+.num input{width:82px;font-size:14px;padding:4px 6px;border:1px solid #c3d1e4;border-radius:7px;background:#fff;text-align:right}
+input[type=range]{grid-column:1/-1;width:100%;height:24px;accent-color:var(--ac);margin:0}
+.chk{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.center{display:flex;flex-direction:column;overflow:hidden}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid var(--line);background:#fff;min-height:34px;padding:0 11px;cursor:pointer;font-weight:600}
+.seg button:last-child{border-right:0}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.work.sim,.blind .work{grid-template-columns:minmax(0,1fr)}
+.work.sim .pbox,.blind .pbox{display:none}
+.work.plots{grid-template-columns:minmax(0,1fr)}
+.work.plots .sbox{display:none}
+.blind .work.plots .sbox{display:block}
+.sbox,.pbox{position:relative;min-height:0}
+.sbox{border-right:1px solid var(--line);background-color:#fff;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.sbox canvas,.pbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sim{touch-action:none}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:4px}.zoom[hidden]{display:none}.zoom .ib{min-height:30px;min-width:30px;padding:0 8px}.zoom span{min-width:40px;text-align:center;font-size:13px}
+.status{position:absolute;left:10px;top:8px;right:10px;pointer-events:none;font-weight:600;font-size:14px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.tl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border-top:1px solid var(--line);padding:8px 14px;box-shadow:0 -2px 8px rgba(20,33,61,.04)}
+.play{min-width:92px;height:42px;border-radius:21px;border:0;background:var(--ac);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;padding:0 16px}
+.play:hover{background:var(--ac2)}
+.play svg{width:16px;height:16px}
+.tin{display:flex;align-items:center;gap:5px}
+.tin input{width:80px;border:1px solid #c3d1e4;border-radius:7px;padding:5px 6px;text-align:right;background:#fff}
+#scrub{flex:1 1 160px;accent-color:var(--ac)}
+.reads{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px}
+.reads span b{font-weight:600}
+.blind #reads{visibility:hidden}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:13px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.ck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:start;margin:0 0 8px;font-size:14px}
+.bd{font:700 11px/1 var(--ui,"Plus Jakarta Sans"),sans-serif;padding:4px 7px;border-radius:20px;background:#d7f0e1;color:#135c33;white-space:nowrap}
+.bd.w{background:#ffe3cc;color:#8a3d00}
+.bd.i{background:var(--acs);color:var(--ac2)}
+.eq{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;white-space:pre-wrap}
+.rt{display:none;width:100%;border:0;background:none;cursor:pointer;font-size:20px;padding:10px 0}
+.app.nor .right>*{display:none}
+.app.nor .right>.rt{display:block}
+.rtabs{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.rtabs button.t{border:0;background:none;padding:8px 12px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted);cursor:pointer}
+.rtabs button.t[aria-selected=true]{color:var(--ac2);border-bottom-color:var(--ac)}
+.rtabs .x{margin-left:auto;border:0;background:none;font-size:18px;cursor:pointer;color:var(--muted)}
+.pane[hidden]{display:none}
+.blind #res-pane{filter:blur(7px);pointer-events:none;user-select:none}
+.idea{background:var(--acs);border:1px solid #c6d8fa;border-radius:var(--r);padding:10px 12px;font-size:14px}
+.try{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;font-size:14px}
+.try p{margin:0 0 8px}
+.try .row,.pred .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.try .ans{margin:8px 0 0;padding:8px 10px;background:var(--soft);border-left:3px solid var(--A);border-radius:6px}
+.n0{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;font-weight:700;margin-right:6px}
+.pred{border:1.5px dashed #9db8ea;border-radius:var(--r);padding:10px 12px;font-size:14px}
+.pred input{width:110px;border:1px solid #c3d1e4;border-radius:7px;padding:5px 7px;text-align:right;background:#fff}
+.fb{margin:8px 0 0;padding:8px 10px;border-radius:6px;font-size:14px}
+.fb.good{background:#d7f0e1}.fb.bad{background:#ffe3cc}.fb.info{background:var(--acs)}
+.steps{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.key{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-left:auto}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.key i.gh{background:none!important;border-top:2px dashed var(--muted);height:0}
+.modal{position:fixed;inset:0;background:rgba(15,39,71,.45);display:none;place-items:center;padding:16px;z-index:20}
+.modal.on{display:grid}
+.modal .card{max-width:580px;padding:18px 20px;background:#fff}
+.tcard{max-width:760px!important;width:100%;max-height:90vh;overflow:auto}.tscroll{overflow:auto;border-radius:8px}.tt input[type=number]{width:92px;border:1px solid #c3d1e4;border-radius:6px;padding:4px 6px;text-align:right;background:#fff}.tt input.sm{width:78px}.tt tr.ex td{background:var(--acs)}.tt input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac)}
+.trow{display:flex;gap:6px;align-items:center;margin-top:8px}.trow input[readonly],#hcode{flex:1;min-width:0;border:1px solid #c3d1e4;border-radius:7px;padding:7px 8px;font-size:12px;background:var(--soft)}#hcode{background:#fff}
+.tnote{background:#fff7d6;border:1px solid #f2d26b;border-radius:10px;padding:9px 11px;margin:0 0 10px;font-size:14px;white-space:pre-wrap}.tnote[hidden],.sec[hidden],.rtabs [hidden],.hb[hidden]{display:none}
+.tform label{display:block;font-size:13px;font-weight:600;margin:0 0 8px}.tform input[type=text],.tform textarea{display:block;width:100%;margin-top:3px;border:1px solid #c3d1e4;border-radius:7px;padding:6px 8px;font:14px/1.4 var(--ui,"Plus Jakarta Sans"),sans-serif;font-weight:400;resize:vertical}.tform h4{margin:14px 0 6px}.tform .chk{font-weight:500;font-size:14px}.chk2{display:flex!important;align-items:center;gap:8px}.chk2 input[type=color]{width:46px;height:32px;border:1px solid #c3d1e4;border-radius:6px;padding:2px;background:#fff}.tsec[hidden]{display:none}
+.dbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff7d6;border-bottom:1px solid #f2d26b;padding:7px 14px;font-size:14px}.dbar[hidden]{display:none}.dbar span{color:#6b5300;flex:1}
+body:not(.design) .dh{display:none!important}body.design .dh{opacity:.38}
+body.design [data-ed],body.design [data-uil]{outline:1.5px dashed #e0a800;outline-offset:2px;border-radius:4px;cursor:text}body.design [data-ed]:hover,body.design [data-uil]:hover{background:#fff3c4}
+body.design .app *,body.design header *,body.design .chap *,body.design footer *{cursor:text}
+body.design header .hb:not(#designb),body.design .tools .ib,body.design .sec>h3,body.design th{outline:1.5px dashed #e0a800;outline-offset:2px}
+body.design .editing{outline:2px solid var(--ac)!important;background:#fff!important;color:var(--ink)!important;border-radius:4px;padding:0 3px}
+.ph{color:#a08a3c;font-style:italic}
+sub{font-size:.72em;line-height:0;vertical-align:-.28em}
+body.design [data-hid],body.design [data-hidk]{position:relative}
+body.design .seg{overflow:visible}.eye{position:absolute;top:-8px;right:-6px;z-index:5;font:600 10px/1 var(--ui,"Plus Jakarta Sans"),sans-serif;padding:3px 6px;box-shadow:0 1px 3px rgba(0,0,0,.15);border-radius:12px;border:1px solid #e0a800;background:#fff7d6;color:#6b5300;cursor:pointer}
+body.design .ans[hidden]{display:block}body.design #tnote[hidden]{display:block}
+.tchip{background:#fbbf24;color:#3b2a00;font-weight:700;font-size:12px;padding:5px 10px;border-radius:20px}.tchip[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+.tour{position:fixed;inset:0;z-index:40;display:none}
+.tour.on{display:block}
+.spot{position:fixed;border-radius:12px;box-shadow:0 0 0 4px var(--ac),0 0 0 9999px rgba(15,39,71,.55);transition:all .25s;pointer-events:none}
+.pop{position:fixed;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgba(15,39,71,.3);transition:top .25s,left .25s}
+.pop h4{margin:0 0 6px;font-size:16px}
+.pop p{margin:0 0 12px;font-size:14px;color:var(--ink)}
+.pop .row{display:flex;gap:6px;align-items:center}
+.pop .cnt{color:var(--muted);font-size:13px;margin-right:auto}
+@media(max-width:1100px){html,body{height:auto}body{display:block}.app,.app.nor{display:flex;flex-direction:column}.center{order:1;height:auto;overflow:visible}.left{order:2}.right{order:3}.app.nor .right>*{display:block}.app.nor .right>.rt{display:none}.work{height:auto;grid-template-columns:minmax(0,1fr)}.sbox{height:min(62vh,520px);border-right:0;border-bottom:1px solid var(--line)}.pbox{height:520px}.work.plots .pbox{height:640px}.tl{position:sticky;bottom:0;z-index:3}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){.toast,.spot,.pop{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2563eb"/><path d="M6 22c4-10 12-14 20-12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4.2"/><circle cx="24" cy="10.5" r="3.4" fill="#fff"/><path d="M24 10.5l5-2" stroke="#9ec0ff" stroke-width="2" stroke-linecap="round"/></svg><div><b data-ed="u:title">Motion Studio</b><small data-ed="u:sub">MES 351 Engineering Dynamics</small></div></div>
+<select class="sel" id="ex" aria-label="Examples"></select>
+<span class="sp"></span>
+<button class="hb pri" id="tourb" data-hid="tour">Tour</button>
+<span class="tchip" id="tchip" hidden>Teacher set-up</span><button class="hb" id="designb" aria-pressed="false">Design</button><button class="hb" id="teachb">Teacher</button>
+<button class="hb" id="helpb">Help</button>
+</header>
+<div class="dbar" id="dbar" hidden><b>Design mode</b><span>Tap any text to change it (Enter to save, Esc to undo). Tap Hide or Show on a part to hide it from students. Text drawn inside the model and plots cannot be edited.</span><label class="chk2">Font <select id="dfont" class="sel"><option>Plus Jakarta Sans</option><option>Manrope</option><option>Outfit</option><option>DM Sans</option><option>Inter</option><option>Open Sans</option><option>Roboto</option><option>Atkinson Hyperlegible</option></select></label><label class="chk2">Colour <input type="color" id="dcol"></label><button class="ib" id="dreset">Reset this topic’s texts</button><button class="ib" id="ddone" aria-pressed="true">Done</button></div>
+<div class="modebar"><div class="mode" id="modec" data-hid="mode"><span>Mode</span><div class="seg" id="modes"><button data-m="all">All topics</button><button data-m="particle">Particle</button><button data-m="rigid">Rigid body</button></div></div><nav class="chap" id="chap" aria-label="Topics"></nav></div>
+<div class="app" id="app">
+<aside class="left">
+<section class="sec" id="s-in"><h3><span id="mtitle">Inputs</span><button aria-label="Collapse">−</button></h3><p class="hint" id="mhint"></p><div class="tnote" id="tnote" hidden></div><div id="ctls"></div></section>
+<section class="sec" id="s-sim" data-hid="sim"><h3><span data-uil="sim">Simulation</span><button aria-label="Collapse">−</button></h3><div id="tctl"></div><p class="hint">Change any input and the whole run is recomputed at once, so you can scrub through time or step backwards. All units SI (m, kg, s, N).</p></section>
+<section class="sec" id="s-disp" data-hid="disp"><h3><span data-uil="disp">Display</span><button aria-label="Collapse">−</button></h3>
+<label class="chk"><input type="checkbox" id="o-vec" checked> Vectors</label>
+<label class="chk"><input type="checkbox" id="o-comp"> Vector components</label>
+<label class="chk"><input type="checkbox" id="o-trail" checked> Trail / path</label>
+<label class="chk"><input type="checkbox" id="o-lab" checked> Labels on vectors</label>
+</section>
+</aside>
+<main class="center">
+<div class="tools">
+<div class="seg" id="views" data-hid="views"><button data-v="both" aria-pressed="true">Model + plots</button><button data-v="sim" aria-pressed="false">Model</button><button data-v="plots" aria-pressed="false">Plots</button></div>
+<button class="ib" id="pin" aria-pressed="false" data-hid="pin">Pin run</button>
+<button class="ib" id="csv" data-hid="csv">Copy CSV</button>
+<button class="ib" id="fs" data-hid="fs">Full screen</button>
+<div class="key" id="key" data-hid="key"></div>
+</div>
+<div class="work" id="work">
+<div class="sbox"><canvas id="sim" aria-label="Model. Drag the dashed handles to change values"></canvas><div class="status" id="status"></div><div class="zoom" id="zoom" hidden><button class="ib" data-z="out" aria-label="Zoom out">−</button><span class="mono" id="zv">1×</span><button class="ib" data-z="in" aria-label="Zoom in">+</button><button class="ib" data-z="fit">Fit</button></div></div>
+<div class="pbox"><canvas id="plots" aria-label="Time plots. Click to move the time cursor"></canvas></div>
+</div>
+</main>
+<aside class="right" id="right">
+<button class="rt" id="ropen" aria-label="Open side panel">‹</button>
+<div class="rtabs" role="tablist"><button class="t" role="tab" id="tb-res" aria-selected="true">Results</button><button class="t" role="tab" id="tb-learn" aria-selected="false" data-hid="learn">Learn</button><button class="x" id="rclose" aria-label="Hide side panel">›</button></div>
+<div class="pane" id="res-pane">
+<section class="sec"><h3><span data-uil="checks">Checks</span></h3><div id="checks"></div></section>
+<section class="sec" data-hid="vals"><h3><span data-uil="vals">Key values</span><button aria-label="Collapse">−</button></h3><div id="vals"></div></section>
+<section class="sec" data-hid="peaks"><h3><span data-uil="peaks">Peaks over the run</span><button aria-label="Collapse">−</button></h3><div id="peaks"></div></section>
+<section class="sec" data-hid="eqs"><h3><span data-uil="eqs">Relations used</span><button aria-label="Collapse">−</button></h3><div class="eq" id="eqs"></div></section>
+</div>
+<div class="pane" id="learn-pane" hidden></div>
+</aside>
+</div>
+<footer class="tl">
+<button class="play" id="play" aria-label="Start"></button>
+<button class="ib" id="back" aria-label="Step back 0.05 s">‹ 0.05 s</button>
+<button class="ib" id="fwd" aria-label="Step forward 0.05 s">0.05 s ›</button>
+<label class="tin mono">t <input type="number" id="tval" step="0.01" min="0" value="0"> s</label>
+<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+<label class="tin">Speed <select class="sel" id="speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<div class="reads mono" id="reads" data-hid="reads"></div>
+</footer>
+<div class="modal" id="help"><div class="card"><h3 style="margin-top:0">How to use Motion Studio</h3>
+<p>Pick a topic from the chapter tabs, or load a ready-made set-up from Examples. Change inputs on the left, or drag the dashed circles in the model. Nothing moves until you press Run.</p>
+<p>Each run is computed in full the moment you change an input. Click a plot or drag the time slider to jump anywhere, or step 0.05 s at a time. Press Pin run to keep the current run as a dashed line, then change an input to compare.</p>
+<p>The Learn tab has the big idea of each topic, short experiments to try, and a Predict card: lock in your guess first, run, then check.</p>
+<p class="mono" style="font-size:13px">Space run/pause · ← → step · Home reset · F full screen · P pin run</p>
+<p style="margin:12px 0 6px"><b>Load a set-up code</b> from your teacher:</p><div class="trow"><input id="hcode" class="mono" placeholder="Paste the code here" aria-label="Set-up code"><button class="ib" id="hload">Load</button></div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="ib" id="htour">Start the tour</button><button class="ib" id="hclose">Close</button></div></div></div>
+<div class="modal" id="teach"><div class="card tcard" id="teachc" role="dialog" aria-label="Teacher mode"></div></div>
+<div class="tour" id="tour"><div class="spot" id="spot"></div><div class="pop" id="pop" role="dialog" aria-label="Tour"><h4 id="tt"></h4><p id="tx"></p><div class="row"><span class="cnt" id="tc"></span><button class="ib" id="tskip">Skip</button><button class="ib" id="tback">Back</button><button class="ib" id="tnext" aria-pressed="true">Next</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ft=(x,d=2)=>{if(!isFinite(x))return '∞';const v=+(+x).toFixed(d);return (Object.is(v,-0)?0:v).toFixed(d).replace('-','−')};
+const fs=x=>{if(!isFinite(x))return '∞';const a=Math.abs(x);return a>=1e4||(a<1e-2&&a>0)?x.toExponential(2).replace('-','−'):ft(x,a>=100?1:a>=10?2:3)};
+const G=9.81,D2R=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sgn=Math.sign,H_=1/240,REC=2;
+const C={};const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+for(const k of ['ink','muted','line','grid','bg','F','V','A','E','P','ac','soft']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}
+let FONT='"Plus Jakarta Sans",sans-serif';const MONO='"JetBrains Mono",monospace';
+
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);return {c,W:r.width,H:r.height}}
+const SUBRE=/([A-Za-zͰ-Ͽ)|\]])_(\{[^}]*\}|[A-Za-z0-9Ͱ-Ͽ]+(?:\/[A-Za-z0-9]+)?)/g;
+const hasSub=t=>{SUBRE.lastIndex=0;return SUBRE.test(t)};
+const subHTML=t=>esc(t).replace(SUBRE,(m0,a,b)=>a+'<sub>'+b.replace(/^\{|\}$/g,'')+'</sub>');
+function label(c,t,x,y,col,al='center',sz=13,font=FONT){t=String(t);c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#fff';c.fillStyle=col;
+if(!hasSub(t)){c.font=`600 ${sz}px ${font}`;c.textAlign=al;c.strokeText(t,x,y);c.fillText(t,x,y);return}
+const seg=[];let last=0;SUBRE.lastIndex=0;let m;while(m=SUBRE.exec(t)){seg.push([t.slice(last,m.index)+m[1],0]);seg.push([m[2].replace(/^\{|\}$/g,''),1]);last=m.index+m[0].length}seg.push([t.slice(last),0]);
+const ss=Math.round(sz*.72),fb=`600 ${sz}px ${font}`,fsb=`600 ${ss}px ${font}`;let W=0;for(const [p,sb] of seg){c.font=sb?fsb:fb;W+=c.measureText(p).width}
+let x0=al==='center'?x-W/2:al==='right'?x-W:x;c.textAlign='left';for(const [p,sb] of seg){if(!p)continue;c.font=sb?fsb:fb;const yy=sb?y+sz*.32:y;c.strokeText(p,x0,yy);c.fillText(p,x0,yy);x0+=c.measureText(p).width}}
+function arrow(c,x,y,dx,dy,col,lab,w=3,dash){const L=Math.hypot(dx,dy);if(!(L>=3))return;const ux=dx/L,uy=dy/L,h=Math.min(12,L*.5);c.save();c.strokeStyle=c.fillStyle=col;c.lineWidth=w;c.lineCap='round';if(dash)c.setLineDash([5,4]);c.beginPath();c.moveTo(x,y);c.lineTo(x+dx-ux*h*.7,y+dy-uy*h*.7);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx-ux*h-uy*h*.45,y+dy-uy*h+ux*h*.45);c.lineTo(x+dx-ux*h+uy*h*.45,y+dy-uy*h-ux*h*.45);c.closePath();c.fill();c.restore();if(lab&&S.lab)label(c,lab,x+dx+ux*15,y+dy+uy*15,col)}
+function arrowC(c,x,y,dx,dy,mx,...r){const L=Math.hypot(dx,dy);if(L>mx){dx*=mx/L;dy*=mx/L}arrow(c,x,y,dx,dy,...r)}
+function line(c,pts,col,w=2,dash){if(pts.length<2)return;c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';if(dash)c.setLineDash(dash);c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.restore()}
+function rrect(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function handle(c,x,y,col){c.save();c.strokeStyle=col;c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(x,y,15,0,7);c.stroke();c.restore()}
+const msz=(m,base,ref,lo,hi)=>clamp(base*Math.cbrt(Math.max(m,1e-6)/ref),lo,hi);
+function ball(c,x,y,r,col){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);g.addColorStop(0,'#ff8a96');g.addColorStop(1,col);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='rgba(20,33,61,.7)';c.lineWidth=1.5;c.stroke();c.restore()}
+function ground(c,x0,y,x1){c.fillStyle='#e9eef5';c.fillRect(x0,y,x1-x0,4000);c.save();c.beginPath();c.rect(x0,y,x1-x0,16);c.clip();c.strokeStyle='#9aa8bc';c.lineWidth=1.2;c.beginPath();for(let x=x0-20-((x0%14)+14)%14;x<x1+20;x+=14){c.moveTo(x,y+16);c.lineTo(x+14,y)}c.stroke();c.restore();line(c,[[x0,y],[x1,y]],C.ink,2.5)}
+function bars(c,x,y,w,h,items,max,title){label(c,title,x+w/2,y-12,C.muted,'center',12);const n=items.length,bw=(w-(n-1)*8)/n;items.forEach(([v,col,n2],i)=>{const xx=x+i*(bw+8),hh=h*clamp(v/max,0,1);c.fillStyle='#fff';c.fillRect(xx,y,bw,h);c.strokeStyle=C.ink;c.lineWidth=1.2;c.strokeRect(xx,y,bw,h);c.fillStyle=col;c.fillRect(xx,y+h-hh,bw,hh);label(c,n2,xx+bw/2,y+h+13,col,'center',12)})}
+const ck=(ok,t)=>[ok,t];
+
+const S={id:'kin',fr:[],i:0,tc:0,play:false,speed:1,drag:false,vec:true,comp:false,trail:true,lab:true,view:'both'};
+const M={};
+const trail=fn=>S.fr.slice(0,S.i+1).map(fn);
+const frAt=t=>S.fr[clamp(Math.round(t*120),0,S.fr.length-1)];
+
+/* ===== 1. Velocity & acceleration ===== */
+M.kin={zoom:1,tab:'Velocity & acceleration',name:'Particle with constant acceleration',hint:'Drag the blue arrow (v₀) or the green arrow (a) at the start point.',
+params:[['v0x','v₀ₓ',-30,30,.5,8,'m/s'],['v0y','v₀ᵧ',-30,30,.5,6,'m/s'],['ax','aₓ',-20,20,.1,0,'m/s²'],['ay','aᵧ',-20,20,.1,-3,'m/s²']],T:8,
+presets:[['Constant velocity',{v0x:8,v0y:0,ax:0,ay:0}],['Speeding up in a line',{v0x:2,v0y:0,ax:3,ay:0}],['Braking, then reversing',{v0x:10,v0y:0,ax:-4,ay:0}],['a at 90° to v₀',{v0x:8,v0y:0,ax:0,ay:4}],['Projectile (a = g)',{v0x:8,v0y:10,ax:0,ay:-9.81}]],
+key:[['V','v'],['A','a'],['ink','dots every 0.5 s']],
+init:P=>({x:0,y:0,vx:P.v0x,vy:P.v0y}),
+step(P,s,h){s.x+=s.vx*h+.5*P.ax*h*h;s.y+=s.vy*h+.5*P.ay*h*h;s.vx+=P.ax*h;s.vy+=P.ay*h},
+out:(P,s)=>({x:s.x,y:s.y,vx:s.vx,vy:s.vy,sp:Math.hypot(s.vx,s.vy)}),
+plots:[['x','m',[['x','ink']]],['y','m',[['y','P']]],['vₓ, vᵧ','m/s',[['vx','V'],['vy','A']]],['speed |v|','m/s',[['sp','V']]]],
+view(W,H,P){if(S.drag&&this.vw)return this.vw;let x0=0,x1=0,y0=0,y1=0;for(const f of S.fr){x0=Math.min(x0,f.r.x);x1=Math.max(x1,f.r.x);y0=Math.min(y0,f.r.y);y1=Math.max(y1,f.r.y)}const m=Math.min(W,H),pd=Math.max(40,m*.11),dx=Math.max(x1-x0,4),dy=Math.max(y1-y0,4),s=Math.min((W-2*pd)/dx,(H-2*pd-20)/dy),ox=pd+((W-2*pd)-(x1-x0)*s)/2-x0*s,oy=H-pd-((H-2*pd-20)-(y1-y0)*s)/2+y0*s;return this.vw={s,ox,oy,kv:m*.2/Math.max(Math.hypot(P.v0x,P.v0y),10),ka:m*.16/Math.max(Math.hypot(P.ax,P.ay),5)}},
+draw(c,W,H,P,s,t){const v0=this.view(W,H,P),Z=S.zoom||1,v=Z>1?{...v0,s:v0.s*Z,ox:W/2-s.x*v0.s*Z,oy:H/2+s.y*v0.s*Z}:v0;this.dv=v;const X=x=>v.ox+x*v.s,Y=y=>v.oy-y*v.s;
+{let ym=0;for(const f of S.fr)ym=Math.min(ym,f.r.y);ground(c,0,Y(ym)+10,W)}
+line(c,[[0,v.oy],[W,v.oy]],C.line,1.5);line(c,[[v.ox,0],[v.ox,H]],C.line,1.5);label(c,'x',W-12,v.oy-12,C.muted);label(c,'y',v.ox+12,30,C.muted);
+if(S.trail){line(c,S.fr.map(f=>[X(f.r.x),Y(f.r.y)]),C.muted,1.2,[5,6]);line(c,trail(f=>[X(f.r.x),Y(f.r.y)]),C.V,3);for(let k=0;k*.5<=t+1e-9;k++){const f=frAt(k*.5);dot(c,X(f.r.x),Y(f.r.y),3.5,C.ink)}}
+const px=X(s.x),py=Y(s.y);
+if(t>0&&S.vec){arrow(c,px,py,s.vx*v.kv,-s.vy*v.kv,C.V,'v',3.5);arrow(c,px,py,P.ax*v.ka,-P.ay*v.ka,C.A,'a',3);if(S.comp){arrow(c,px,py,s.vx*v.kv,0,C.V,'vₓ',1.5,1);arrow(c,px,py,0,-s.vy*v.kv,C.V,'vᵧ',1.5,1)}}
+ball(c,px,py,16,C.F);
+const vt=[v.ox+P.v0x*v.kv,v.oy-P.v0y*v.kv],at=[v.ox+P.ax*v.ka,v.oy-P.ay*v.ka];this.tips=[[...vt,'v'],[...at,'a']];
+arrow(c,v.ox,v.oy,vt[0]-v.ox,vt[1]-v.oy,C.V,'v₀',t>0?2:3.5,t>0);handle(c,vt[0],vt[1],C.V);arrow(c,v.ox,v.oy,at[0]-v.ox,at[1]-v.oy,C.A,'a',t>0?2:3,t>0);handle(c,at[0],at[1],C.A);
+const sp=Math.hypot(s.vx,s.vy),d=s.vx*P.ax+s.vy*P.ay;return Math.hypot(P.ax,P.ay)<1e-9?'a = 0: velocity stays constant':sp<1e-6?'Momentarily at rest':Math.abs(d)<1e-6*sp?'a ⟂ v: only the direction changes right now':d>0?'a has a component along v: speeding up':'a has a component against v: slowing down'},
+pick(x,y){let b=null,bd=28;for(const t of this.tips||[]){const d=Math.hypot(x-t[0],y-t[1]);if(d<bd){bd=d;b=t[2]}}this.hit=b;return b!=null},
+drag(x,y){const P=PV.kin,v=this.dv||this.vw,dx=x-v.ox,dy=v.oy-y,r=q=>Math.round(q*10)/10;if(this.hit==='v'){P.v0x=r(clamp(dx/v.kv,-50,50));P.v0y=r(clamp(dy/v.kv,-50,50))}else{P.ax=r(clamp(dx/v.ka,-20,20));P.ay=r(clamp(dy/v.ka,-20,20))}},
+results(P){const v0=Math.hypot(P.v0x,P.v0y),a=Math.hypot(P.ax,P.ay),dt=P.v0x*P.ax+P.v0y*P.ay,cr=P.v0x*P.ay-P.v0y*P.ax,ang=Math.atan2(Math.abs(cr),dt)/D2R,ts=a>0?-dt/(a*a):NaN,out={checks:[],vals:[['|v₀|',fs(v0),'m/s'],['|a|',fs(a),'m/s²'],['Angle between v₀ and a',ft(ang,1),'°']],eqs:'r = r₀ + v₀t + ½at²\nv = v₀ + at\nv² = v₀² + 2a·Δr  (straight-line case)'};
+out.checks.push(ck(null,a===0?'a = 0, so the path is a straight line at constant speed.':Math.abs(cr)<1e-9?'v₀ is parallel to a, so the path is a straight line.':'v₀ is not parallel to a, so the path is a parabola.'));
+if(a>0&&ts>0){const vx=P.v0x+P.ax*ts,vy=P.v0y+P.ay*ts;out.vals.push(['Time of minimum speed t*',fs(ts),'s'],['Minimum speed',fs(Math.hypot(vx,vy)),'m/s']);out.checks.push(ck(true,'Speed falls until t* = −(v₀·a)/|a|² = '+fs(ts)+' s, then rises.'))}else if(a>0)out.checks.push(ck(true,'v₀·a ≥ 0, so the speed only increases.'));return out}};
+
+/* ===== 2. Force -> motion ===== */
+const ff=(P,v)=>{const th=P.th*D2R,al=P.al*D2R,W=P.m*G,Np=W*Math.cos(th)-P.P*Math.sin(al),N=Math.max(0,Np),Dv=P.P*Math.cos(al)-W*Math.sin(th),fsm=P.us*N,fk=P.uk*N;let fr,a,rest=false;
+if(Math.abs(v)<1e-6){if(Math.abs(Dv)<=fsm){fr=-Dv;a=0;rest=true}else{fr=-sgn(Dv)*fk;a=(Dv+fr)/P.m}}else{fr=-sgn(v)*fk;a=(Dv+fr)/P.m}return {th,al,W,N,lift:Np<0,Dv,fsm,fk,fr,a,rest}};
+M.force={tab:'Force → Motion',name:'Net force and the motion of a block',hint:'Drag the purple arrowhead to change P, even while the block is moving.',live:true,
+params:[['v0','Initial velocity v₀',-20,20,.5,0,'m/s'],['P','Force P',0,500,1,60,'N'],['al','Force angle α',-90,90,1,20,'°'],['m','Mass m',1,200,.5,10,'kg'],['th','Incline angle θ',0,80,1,0,'°'],['us','μs (static)',0,2,.01,.4,''],['uk','μk (kinetic)',0,2,.01,.3,'']],T:8,
+presets:[['Push on level floor',{v0:0,P:60,al:0,th:0,m:10,us:.4,uk:.3}],['Not enough to overcome friction',{v0:0,P:30,al:0,th:0,m:10,us:.4,uk:.3}],['Sliding to a stop',{v0:6,P:0,al:0,th:0,m:10,us:.4,uk:.3}],['Slides down incline',{v0:0,P:0,al:0,th:30,us:.3,uk:.2}],['Pull up the incline',{v0:0,P:120,al:15,th:25,m:10,us:.4,uk:.3}],['Frictionless',{v0:0,P:20,al:0,th:0,us:0,uk:0}]],
+key:[['P','P'],['F','mg, N, f'],['V','v'],['A','a']],
+init:P=>({s:0,v:P.v0}),
+step(P,s,h){const r=ff(P,s.v);let nv=s.v+r.a*h;if(s.v!==0&&sgn(nv)!==sgn(s.v))nv=0;s.v=clamp(nv,-1e4,1e4);s.s+=s.v*h},
+out(P,s){const r=ff(P,s.v);return {s:s.s,v:s.v,a:r.a,f:r.fr,N:r.N}},
+plots:[['position s','m',[['s','ink']]],['velocity v','m/s',[['v','V']]],['acceleration a','m/s²',[['a','A']]],['friction f','N',[['f','F']]]],
+geo(W,H,P){const th=P.th*D2R,u=[Math.cos(th),-Math.sin(th)],n=[-Math.sin(th),-Math.cos(th)],bp=msz(P.m,46,10,22,Math.min(110,H*.2)),cx=W*.42,cy=H*.6,k=(S.drag&&this.kf)?this.kf:Math.min(H*.3,170)/Math.max(P.m*G,P.P,150);return {u,n,bp,px:cx,py:cy,bx:cx+n[0]*bp/2,by:cy+n[1]*bp/2,k}},
+draw(c,W,H,P,st,t){const g=this.geo(W,H,P),{u,n,bp,bx,by,px,py,k}=g,r=ff(P,st.v),sc=46,L=Math.hypot(W,H);
+c.fillStyle=C.grid;c.beginPath();c.moveTo(px-u[0]*L,py-u[1]*L);c.lineTo(px+u[0]*L,py+u[1]*L);c.lineTo(px+u[0]*L-n[0]*L,py+u[1]*L-n[1]*L);c.lineTo(px-u[0]*L-n[0]*L,py-u[1]*L-n[1]*L);c.fill();line(c,[[px-u[0]*L,py-u[1]*L],[px+u[0]*L,py+u[1]*L]],C.ink,2.5);
+const stp=Math.abs(st.v)>40?10:1,s0=Math.floor((st.s-L/sc)/stp)*stp,s1=st.s+L/sc;for(let m=s0;m<=s1;m+=stp){const d=(m-st.s)*sc,x=px+u[0]*d,y=py+u[1]*d,big=m%(stp*5)===0;line(c,[[x,y],[x-n[0]*(big?12:6),y-n[1]*(big?12:6)]],C.muted,1.5);if(big)label(c,m+' m',x-n[0]*24,y-n[1]*24,C.muted,'center',12)}
+c.save();c.translate(bx,by);c.rotate(-r.th);c.fillStyle=C.E;rrect(c,-bp/2,-bp/2,bp,bp,5);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();c.fillStyle=C.ink;c.font=`600 13px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(P.m+' kg',0,0);c.restore();
+const d=[u[0]*Math.cos(r.al)+n[0]*Math.sin(r.al),u[1]*Math.cos(r.al)+n[1]*Math.sin(r.al)];g.tip=[bx+d[0]*P.P*k,by+d[1]*P.P*k];
+if(S.vec){arrow(c,bx,by,0,r.W*k,C.F,'mg');arrow(c,px,py,n[0]*r.N*k,n[1]*r.N*k,C.F,'N');arrow(c,px-u[0]*bp*.25,py-u[1]*bp*.25,u[0]*r.fr*k,u[1]*r.fr*k,C.F,'f');
+if(S.comp){arrow(c,bx,by,-u[0]*r.W*Math.sin(r.th)*k,-u[1]*r.W*Math.sin(r.th)*k,C.F,'mg sinθ',1.5,1);arrow(c,bx,by,-n[0]*r.W*Math.cos(r.th)*k,-n[1]*r.W*Math.cos(r.th)*k,C.F,'mg cosθ',1.5,1)}
+const ox=bx+n[0]*bp*1.3,oy=by+n[1]*bp*1.3;arrowC(c,ox,oy,u[0]*st.v*12,u[1]*st.v*12,180,C.V,'v');arrowC(c,ox+n[0]*28,oy+n[1]*28,u[0]*r.a*18,u[1]*r.a*18,180,C.A,'a')}
+arrow(c,bx,by,g.tip[0]-bx,g.tip[1]-by,C.P,'P',4);handle(c,g.tip[0],g.tip[1],C.P);this.g=g;
+return r.lift?'P lifts the block off the surface (N = 0)':r.rest?'At rest: static friction balances the push':Math.abs(r.a)<1e-9?'Constant velocity (net force = 0)':r.a*st.v>=0?'Speeding up':'Slowing down'},
+pick(x,y){const t=this.g&&this.g.tip;return !!t&&Math.hypot(x-t[0],y-t[1])<30},
+grab(){this.kf=this.g.k},drop(){this.kf=null},
+drag(x,y){const g=this.g,P=PV.force,dx=x-g.bx,dy=y-g.by,a=dx*g.u[0]+dy*g.u[1],b=dx*g.n[0]+dy*g.n[1];P.P=Math.round(clamp(Math.hypot(a,b)/g.k,0,2000));P.al=Math.round(clamp(Math.atan2(b,a)/D2R,-90,90))},
+results(P){const r=ff(P,0),out={checks:[],vals:[['Weight W = mg',fs(r.W),'N'],['Normal force N',fs(r.N),'N'],['Driving force P cosα − mg sinθ',fs(r.Dv),'N'],['Max static friction μsN',fs(r.fsm),'N'],['Kinetic friction μkN',fs(r.fk),'N']],eqs:'N = mg cos θ − P sin α\nΣF∥ = P cos α − mg sin θ + f = m a\n|f_s| ≤ μs N     f_k = μk N (opposes v)'};
+if(r.lift)out.checks.push(ck(false,'P sin α > mg cos θ: the block would lift off. N is set to 0.'));
+if(P.v0===0)out.checks.push(Math.abs(r.Dv)<=r.fsm?ck(true,'|'+fs(r.Dv)+'| ≤ '+fs(r.fsm)+' N: static friction holds, the block stays at rest.'):ck(false,'|'+fs(r.Dv)+'| > '+fs(r.fsm)+' N: the block starts to slide '+(r.Dv>0?'forward / up':'backward / down')+'.'));
+else out.checks.push(ck(null,'Starts moving at v₀ = '+fs(P.v0)+' m/s, so kinetic friction acts from t = 0.'));
+const up=(r.Dv-r.fk)/P.m,dn=(r.Dv+r.fk)/P.m;out.vals.push(['a while moving forward',fs(up),'m/s²'],['a while moving backward',fs(dn),'m/s²']);if(P.uk>P.us)out.checks.push(ck(false,'μk > μs is unusual; normally μk ≤ μs.'));return out}};
+
+/* ===== 3. Pulley ===== */
+const pf=(P,v)=>{const Ma=P.mA+P.mB,WA=P.mA*G,WB=P.mB*G;let a,f,rest=false;if(Math.abs(v)<1e-6){if(WB<=P.us*WA){a=0;f=-WB;rest=true}else{f=-P.uk*WA;a=(WB+f)/Ma}}else{f=-sgn(v)*P.uk*WA;a=(WB+f)/Ma}return {a,f,T:P.mB*(G-a),rest,WA,WB}};
+M.pulley={tab:'Pulley system',name:'Block on a table pulled by a hanging mass',hint:'Both blocks share one speed and acceleration. Watch the tension T.',
+params:[['mA','Mass on table m_A',.5,50,.1,5,'kg'],['mB','Hanging mass m_B',.5,50,.1,2,'kg'],['us','μs (table)',0,2,.01,.3,''],['uk','μk (table)',0,2,.01,.2,''],['v0','Initial velocity v₀ (+ = B down)',-5,5,.1,0,'m/s']],T:4,
+presets:[['It moves',{mA:5,mB:2,us:.3,uk:.2,v0:0}],['Friction holds it',{mA:10,mB:2,us:.3,uk:.2,v0:0}],['Frictionless table',{mA:5,mB:2,us:0,uk:0,v0:0}],['Pushed backwards',{mA:5,mB:2,us:.3,uk:.2,v0:-3}]],
+key:[['F','forces'],['V','v'],['A','a']],
+init:P=>({s:0,v:P.v0}),
+step(P,s,h){const r=pf(P,s.v);let nv=s.v+r.a*h;if(s.v!==0&&sgn(nv)!==sgn(s.v))nv=0;s.v=nv;s.s+=nv*h;if(s.s>2.4||s.s<-1){s.s=clamp(s.s,-1,2.4);s.v=0;s.end=1}},
+out(P,s){const r=pf(P,s.v);return {s:s.s,v:s.v,a:s.end?0:r.a,T:r.T}},
+plots:[['displacement s','m',[['s','ink']]],['velocity v','m/s',[['v','V']]],['acceleration a','m/s²',[['a','A']]],['tension T','N',[['T','F']]]],
+draw(c,W,H,P,st,t){const r=pf(P,st.v),tx=W*.6,ty=H*.42,sc=Math.min(tx/5.4,(H-ty-40)/4.2),aH=msz(P.mA,44,5,20,Math.min(90,sc*1.2)),aW=aH*1.3,ry=ty-aH/2,pr=16,pcx=tx+pr,pcy=ry+pr,ax=tx-(2.7-st.s)*sc,bx=tx+2*pr,bs=msz(P.mB,40,2,18,80),by=pcy+(1+st.s)*sc+bs/2;
+c.fillStyle=C.grid;c.fillRect(0,ty,tx,H-ty);line(c,[[0,ty],[tx,ty],[tx,H]],C.ink,2.5);
+line(c,[[ax+aW/2,ry],[pcx,ry]],C.ink,2);line(c,[[bx,pcy],[bx,by-bs/2]],C.ink,2);
+c.strokeStyle=C.ink;c.lineWidth=2.5;c.fillStyle='#fff';c.beginPath();c.arc(pcx,pcy,pr,0,7);c.fill();c.stroke();const ph=st.s*sc/pr;line(c,[[pcx,pcy],[pcx+pr*Math.cos(ph),pcy+pr*Math.sin(ph)]],C.ink,2);line(c,[[pcx,pcy],[tx,ty]],C.muted,3);
+c.fillStyle=C.E;rrect(c,ax-aW/2,ty-aH,aW,aH,5);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();label(c,'A',ax,ty-aH/2,C.ink,'center',14);c.fillStyle=C.V;rrect(c,bx-bs/2,by-bs/2,bs,bs,5);c.fill();label(c,'B',bx,by,C.ink,'center',14);
+if(S.vec){const k=110/Math.max(r.WA,r.WB,1);arrowC(c,ax+aW/2,ry+12,r.T*k,0,220,C.F,'T');arrowC(c,ax-aW/2,ty-4,r.f*k,0,220,C.F,'f');arrowC(c,ax,ty-aH,0,-r.WA*k,220,C.F,'N');arrowC(c,ax,ty-aH/2,0,r.WA*k,220,C.F,'m_A g');
+arrowC(c,bx-bs/2-14,by,0,-r.T*k,220,C.F,'T');arrowC(c,bx-bs/2-14,by,0,r.WB*k,220,C.F,'m_B g');
+const a=st.end?0:r.a;arrowC(c,ax,ty-aH-50,st.v*20,0,160,C.V,'v');arrowC(c,ax,ty-aH-80,a*20,0,160,C.A,'a');arrowC(c,bx+bs/2+22,by,0,st.v*20,160,C.V,'v');arrowC(c,bx+bs/2+50,by,0,a*20,160,C.A,'a')}
+return st.end?'A block reached the end of its travel':r.rest?'At rest: static friction holds the system':t===0?'Press play to release':r.a*st.v>=0?'Speeding up':'Slowing down'},
+results(P){const r=pf(P,0),Ma=P.mA+P.mB,aF=(r.WB-P.uk*r.WA)/Ma,out={checks:[],vals:[['m_B g (pull)',fs(r.WB),'N'],['μs m_A g (holding limit)',fs(P.us*r.WA),'N'],['a while B moves down',fs(aF),'m/s²'],['T while B moves down',fs(P.mB*(G-aF)),'N'],['a while B moves up',fs((r.WB+P.uk*r.WA)/Ma),'m/s²']],eqs:'A:  T + f = m_A a     (f = −μk m_A g sign v)\nB:  m_B g − T = m_B a\n⇒ a = (m_B g + f) / (m_A + m_B)'};
+if(P.v0===0)out.checks.push(r.rest?ck(true,'m_B g ≤ μs m_A g: friction holds the system at rest, T = m_B g.'):ck(false,'m_B g > μs m_A g: the system accelerates.'));else out.checks.push(ck(null,'Starts with v₀ = '+fs(P.v0)+' m/s.'));out.checks.push(ck(null,'T < m_B g whenever B accelerates downward.'));return out}};
+
+/* ===== 4. Projectile n-t ===== */
+M.proj={zoom:1,tab:'Projectile (n–t)',name:'Curvilinear motion: tangential and normal acceleration',hint:'Drag the purple arrow at the launch point to set v₀.',
+params:[['v0','Launch speed v₀',1,100,.5,20,'m/s'],['th','Launch angle θ',0,90,1,55,'°'],['g','Gravity g',1.6,30,.01,9.81,'m/s²'],['cd','Air drag c/m',0,2,.01,0,'1/s']],T:30,
+presets:[['No air drag',{v0:20,th:55,g:9.81,cd:0}],['With air drag',{v0:20,th:55,g:9.81,cd:.25}],['Nearly vertical',{v0:18,th:85,g:9.81,cd:0}],['On the Moon',{v0:12,th:45,g:1.62,cd:0}]],
+key:[['V','v'],['A','a, aₜ, aₙ'],['P','v₀']],
+init(P){const t=P.th*D2R;return {x:0,y:0,vx:P.v0*Math.cos(t),vy:P.v0*Math.sin(t)}},
+step(P,s,h){const ax=-P.cd*s.vx,ay=-P.g-P.cd*s.vy;s.vx+=ax*h;s.vy+=ay*h;s.x+=s.vx*h;s.y+=s.vy*h;if(s.y<0){s.y=0;s.end=1}},
+nt(P,s){const v=Math.hypot(s.vx,s.vy),ax=-P.cd*s.vx,ay=-P.g-P.cd*s.vy,tx=s.vx/(v||1),ty=s.vy/(v||1),at=ax*tx+ay*ty,anx=ax-at*tx,any=ay-at*ty,an=Math.hypot(anx,any);return {v,ax,ay,tx,ty,at,anx,any,an,rho:an>1e-9?v*v/an:Infinity}},
+out(P,s){const q=this.nt(P,s);return {x:s.x,y:s.y,sp:q.v,at:q.at,an:q.an}},
+plots:[['height y','m',[['y','ink']]],['speed |v|','m/s',[['sp','V']]],['tangential aₜ','m/s²',[['at','A']]],['normal aₙ','m/s²',[['an','A']]]],
+draw(c,W,H,P,s,t){let xm=1,ym=1;for(const f of S.fr){xm=Math.max(xm,f.r.x);ym=Math.max(ym,f.r.y)}let sc=Math.min((W-70)/(xm*1.05),(H-110)/(ym*1.15)),ox=40,oy=Math.min(H-40,H/2+ym*sc/2+30);const Z=S.zoom||1;if(Z>1){sc*=Z;ox=W/2-s.x*sc;oy=H/2+s.y*sc}const X=x=>ox+x*sc,Y=y=>oy-y*sc,th=P.th*D2R;
+ground(c,0,oy,W);
+if(P.cd>0){const pts=[],T=2*P.v0*Math.sin(th)/P.g;for(let i=0;i<=80;i++){const q=T*i/80;pts.push([X(P.v0*Math.cos(th)*q),Y(P.v0*Math.sin(th)*q-.5*P.g*q*q)])}line(c,pts,C.muted,1.2,[3,5]);label(c,'without drag',pts[55][0],pts[55][1]-14,C.muted,'center',12)}
+if(S.trail){line(c,S.fr.map(f=>[X(f.r.x),Y(f.r.y)]),C.muted,1.2,[6,6]);line(c,trail(f=>[X(f.r.x),Y(f.r.y)]),C.V,3)}
+let top=S.fr[0];for(const f of S.fr)if(f.r.y>top.r.y)top=f;if(top.r.y>0){line(c,[[X(top.r.x),Y(top.r.y)],[X(top.r.x),oy]],C.muted,1,[2,4]);label(c,'H = '+fs(top.r.y)+' m',X(top.r.x),Y(top.r.y)-20,C.ink)}const lf=S.fr[S.fr.length-1];if(lf.st.end)label(c,'R = '+fs(lf.r.x)+' m',X(lf.r.x),oy+18,C.ink);
+const bx=X(s.x),by=Y(s.y),q=this.nt(P,s);
+if(S.vec&&q.v>.05&&!s.end){if(q.an>1e-9&&q.rho*sc<W*2){c.save();c.strokeStyle=C.muted;c.setLineDash([4,5]);c.lineWidth=1.2;c.beginPath();c.arc(bx+q.anx/q.an*q.rho*sc,by-q.any/q.an*q.rho*sc,q.rho*sc,0,7);c.stroke();c.restore()}
+const ka=90/Math.max(Math.hypot(q.ax,q.ay),P.g,1),kv=110/Math.max(P.v0,5);arrow(c,bx,by,q.ax*ka,-q.ay*ka,C.A,'a',3);arrow(c,bx,by,q.at*q.tx*ka,-q.at*q.ty*ka,C.A,'aₜ',2,1);arrow(c,bx,by,q.anx*ka,-q.any*ka,C.A,'aₙ',2,1);arrow(c,bx,by,s.vx*kv,-s.vy*kv,C.V,'v',3.5);if(S.comp){arrow(c,bx,by,s.vx*kv,0,C.V,'vₓ',1.5,1);arrow(c,bx,by,0,-s.vy*kv,C.V,'vᵧ',1.5,1)}}
+ball(c,bx,by,16,C.F);
+const k=(S.drag&&this.kk)?this.kk:Math.min(W,H)*.3/Math.max(P.v0,20);this.kk=k;this.tip=[X(0)+P.v0*Math.cos(th)*k,Y(0)-P.v0*Math.sin(th)*k];arrow(c,X(0),Y(0),this.tip[0]-X(0),this.tip[1]-Y(0),C.P,'v₀',3);handle(c,this.tip[0],this.tip[1],C.P);this.o=[X(0),Y(0)];
+return s.end?'Landed':q.rho<Infinity?'ρ = '+fs(q.rho)+' m (dashed circle of curvature)':''},
+pick(x,y){return !!this.tip&&Math.hypot(x-this.tip[0],y-this.tip[1])<30},
+drag(x,y){const P=PV.proj,dx=x-this.o[0],dy=this.o[1]-y;P.v0=+clamp(Math.hypot(dx,dy)/this.kk,.5,200).toFixed(1);P.th=Math.round(clamp(Math.atan2(dy,dx)/D2R,0,90))},
+results(P){const th=P.th*D2R,vx=P.v0*Math.cos(th),vy=P.v0*Math.sin(th),tf=2*vy/P.g,lf=S.fr[S.fr.length-1];let top=S.fr[0];for(const f of S.fr)if(f.r.y>top.r.y)top=f;
+const out={checks:[],vals:[['v₀ₓ',fs(vx),'m/s'],['v₀ᵧ',fs(vy),'m/s'],['Max height H',fs(top.r.y),'m'],['Time to max height',fs(top.t),'s'],['ρ at top = v²/g',fs(top.r.sp**2/P.g),'m']],eqs:'aₜ = a·v/|v|      aₙ = |a − aₜ| = v²/ρ\nx = v₀ cosθ t     y = v₀ sinθ t − ½gt²   (no drag)\nR = v₀² sin2θ / g   H = v₀² sin²θ / 2g'};
+if(lf.st.end)out.vals.push(['Flight time',fs(lf.t),'s'],['Range R',fs(lf.r.x),'m'],['Impact speed',fs(lf.r.sp),'m/s']);else out.checks.push(ck(false,'Still in the air at the end of the duration. Increase Duration.'));
+if(P.cd===0){out.vals.push(['Range from formula',fs(vx*tf),'m']);out.checks.push(ck(true,'No drag: at the top aₜ = 0 and aₙ = g; speed is smallest there.'))}else out.checks.push(ck(null,'With drag, the range and height are smaller than without (dashed grey) and the path is not symmetric.'));return out}};
+
+/* ===== 5. Polar ===== */
+M.polar={tab:'Polar coordinates',name:'Collar sliding on a rotating arm (r, θ)',hint:'Watch the −rθ̇² and 2ṙθ̇ (Coriolis) terms in the acceleration.',
+params:[['w0','Initial θ̇',-6,6,.1,1.2,'rad/s'],['al','θ̈',-5,5,.05,0,'rad/s²'],['r0','Initial r',.4,4,.05,1.5,'m'],['rd0','Initial ṙ',-3,3,.05,.4,'m/s'],['rdd','r̈',-3,3,.05,0,'m/s²']],T:8,
+presets:[['Constant spin + slide',{w0:1.2,al:0,r0:1.5,rd0:.4,rdd:0}],['Spin only (circle)',{w0:1.5,al:0,r0:2,rd0:0,rdd:0}],['Slide only (line)',{w0:0,al:0,r0:.5,rd0:.8,rdd:0}],['Spinning up',{w0:.2,al:.4,r0:2,rd0:0,rdd:0}]],
+key:[['V','v, vᵣ, v_θ'],['A','a, aᵣ, a_θ'],['ink','eᵣ, e_θ']],
+init:P=>({r:P.r0,th:0,w:P.w0,rd:P.rd0}),
+step(P,s,h){s.rd+=P.rdd*h;s.r+=s.rd*h;if(s.r>4){s.r=4;s.rd=-Math.abs(s.rd)}if(s.r<.4){s.r=.4;s.rd=Math.abs(s.rd)}s.w=clamp(s.w+P.al*h,-50,50);s.th+=s.w*h},
+out:(P,s)=>({r:s.r,w:s.w,ar:P.rdd-s.r*s.w*s.w,at:s.r*P.al+2*s.rd*s.w,px:s.r*Math.cos(s.th),py:s.r*Math.sin(s.th)}),
+plots:[['radius r','m',[['r','ink']]],['θ̇','rad/s',[['w','P']]],['aᵣ = r̈ − rθ̇²','m/s²',[['ar','A']]],['a_θ = rθ̈ + 2ṙθ̇','m/s²',[['at','A']]]],
+draw(c,W,H,P,s,t){const cx=W/2,cy=H/2+10,sc=Math.min(W,H)*.44/4.3,X=x=>cx+x*sc,Y=y=>cy-y*sc;
+c.strokeStyle=C.line;c.lineWidth=1;for(let r=1;r<=4;r++){c.beginPath();c.arc(cx,cy,r*sc,0,7);c.stroke()}
+if(S.trail)line(c,trail(f=>[X(f.r.px),Y(f.r.py)]),C.P,2);
+const er=[Math.cos(s.th),Math.sin(s.th)],et=[-er[1],er[0]];line(c,[[cx,cy],[X(er[0]*4.4),Y(er[1]*4.4)]],C.muted,8);dot(c,cx,cy,8,C.ink);
+const px=X(er[0]*s.r),py=Y(er[1]*s.r);c.save();c.translate(px,py);c.rotate(-s.th);c.fillStyle=C.E;rrect(c,-16,-11,32,22,5);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();c.restore();
+const vr=s.rd,vt=s.r*s.w,ar=P.rdd-s.r*s.w*s.w,at=s.r*P.al+2*s.rd*s.w,kv=Math.min(40,120/Math.max(Math.hypot(vr,vt),1)),ka=Math.min(22,130/Math.max(Math.hypot(ar,at),1)),V=(a,b,k)=>[(er[0]*a+et[0]*b)*k,-(er[1]*a+et[1]*b)*k];
+if(S.vec){arrow(c,px,py,er[0]*40,-er[1]*40,C.ink,'eᵣ',2);arrow(c,px,py,et[0]*40,-et[1]*40,C.ink,'e_θ',2);let d;
+if(S.comp){d=V(vr,0,kv);arrow(c,px,py,d[0],d[1],C.V,'ṙ',2,1);d=V(0,vt,kv);arrow(c,px,py,d[0],d[1],C.V,'rθ̇',2,1);d=V(ar,0,ka);arrow(c,px,py,d[0],d[1],C.A,'aᵣ',2,1);d=V(0,at,ka);arrow(c,px,py,d[0],d[1],C.A,'a_θ',2,1)}
+d=V(vr,vt,kv);arrow(c,px,py,d[0],d[1],C.V,'v',3.5);d=V(ar,at,ka);arrow(c,px,py,d[0],d[1],C.A,'a',3.5)}
+return 'θ = '+ft(((s.th/D2R)%360+360)%360,0)+'°   (turn on “Vector components” to see vᵣ, v_θ, aᵣ, a_θ)'},
+results(P){const out={checks:[ck(null,'−rθ̇² always points inward (centripetal).'),ck(null,'2ṙθ̇ (Coriolis) appears only when r and θ change together.')],vals:[['Initial vᵣ = ṙ',fs(P.rd0),'m/s'],['Initial v_θ = rθ̇',fs(P.r0*P.w0),'m/s'],['Initial aᵣ',fs(P.rdd-P.r0*P.w0**2),'m/s²'],['Initial a_θ',fs(P.r0*P.al+2*P.rd0*P.w0),'m/s²'],['Initial Coriolis 2ṙθ̇',fs(2*P.rd0*P.w0),'m/s²']],eqs:'v = ṙ eᵣ + rθ̇ e_θ\na = (r̈ − rθ̇²) eᵣ + (rθ̈ + 2ṙθ̇) e_θ\nThe collar bounces between r = 0.4 m and 4 m.'};return out}};
+
+/* ===== 6. Spring-mass ===== */
+M.spring={tab:'Spring–mass',name:'Mass on a spring: restoring force, damping and energy',hint:'Drag the block to set the starting stretch x₀.',
+params:[['x0','Initial stretch x₀',-1.4,1.4,.01,.8,'m'],['v0','Initial velocity v₀',-10,10,.1,0,'m/s'],['m','Mass m',.5,50,.1,2,'kg'],['k','Spring constant k',1,2000,1,50,'N/m'],['c','Damping c',0,300,.1,.4,'N·s/m']],T:10,
+presets:[['Undamped',{x0:.8,v0:0,m:2,k:50,c:0}],['Light damping',{x0:.8,v0:0,m:2,k:50,c:1}],['Critical damping',{x0:.8,v0:0,m:2,k:50,c:20}],['Overdamped',{x0:.8,v0:0,m:2,k:50,c:60}],['Kicked from rest position',{x0:0,v0:3,m:2,k:50,c:.4}]],
+key:[['F','−kx, −cv'],['V','v'],['A','a']],
+init:P=>({x:P.x0,v:P.v0}),
+step(P,s,h){const n=Math.max(1,Math.ceil(h*Math.max(Math.sqrt(P.k/P.m),P.c/P.m)/.1)),hh=h/n;for(let i=0;i<n;i++){const a=(-P.k*s.x-P.c*s.v)/P.m;s.v+=a*hh;s.x+=s.v*hh}},
+out:(P,s)=>({x:s.x,v:s.v,a:(-P.k*s.x-P.c*s.v)/P.m,T:.5*P.m*s.v*s.v,V:.5*P.k*s.x*s.x,E:.5*P.m*s.v*s.v+.5*P.k*s.x*s.x}),
+plots:[['displacement x','m',[['x','ink']]],['velocity v','m/s',[['v','V']]],['acceleration a','m/s²',[['a','A']]],['energy','J',[['T','E'],['V','V'],['E','ink']]]],
+draw(c,W,H,P,s,t){const fy=H*.66,sc=Math.min(W*.27,190),x0=W*.5,bw=msz(P.m,60,2,26,Math.min(120,W*.2)),bx=x0+clamp(s.x,-2,2)*sc,wx=Math.max(18,x0-1.6*sc-bw*.2);
+ground(c,0,fy,W);c.fillStyle=C.muted;c.fillRect(wx-14,fy-150,14,150);
+line(c,[[x0,fy+4],[x0,fy+22]],C.muted,1.5);label(c,'x = 0',x0,fy+34,C.muted,'center',12);for(let i=-1.5;i<=1.5;i+=.5)if(i)line(c,[[x0+i*sc,fy+4],[x0+i*sc,fy+12]],C.muted,1);
+const sx=bx-bw/2,n=14,yc=fy-bw/2,amp=12,pts=[[wx,yc]];for(let i=1;i<n;i++)pts.push([wx+(sx-wx)*(i/n),yc+(i%2?-amp:amp)]);pts.push([sx,yc]);line(c,pts,C.ink,2.5);
+c.fillStyle=C.E;rrect(c,sx,fy-bw,bw,bw,6);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();label(c,P.m+' kg',bx,fy-bw/2,C.ink,'center',13);
+const a=(-P.k*s.x-P.c*s.v)/P.m,wn=Math.sqrt(P.k/P.m),E0=.5*P.k*P.x0**2+.5*P.m*P.v0**2,vm=Math.max(Math.sqrt(2*E0/P.m),.1),am=Math.max(vm*wn,1e-6),kf=110/Math.max(Math.sqrt(2*E0*P.k),1e-6);this.bx=bx;this.by=fy-bw/2;this.sc=sc;this.x0=x0;this.bw=bw;
+if(S.vec){arrowC(c,bx,fy-bw-30,-P.k*s.x*kf,0,200,C.F,'−kx');arrowC(c,bx,fy-bw-58,-P.c*s.v*kf,0,200,C.F,'−cv',2);arrowC(c,bx,fy-bw-90,s.v/vm*110,0,200,C.V,'v');arrowC(c,bx,fy-bw-120,a/am*110,0,200,C.A,'a')}
+if(t===0)handle(c,bx,fy-bw/2,C.P);
+const T=.5*P.m*s.v*s.v,V=.5*P.k*s.x*s.x;bars(c,16,44,Math.min(170,W*.3),H*.3,[[T,C.E,'T'],[V,C.V,'V'],[Math.max(0,E0-T-V),C.F,'lost']],Math.max(E0,1e-9),'Energy');return ''},
+pick(x,y){return S.tc===0&&this.bx!=null&&Math.abs(x-this.bx)<this.bw*.7&&Math.abs(y-this.by)<this.bw*.7},
+drag(x){PV.spring.x0=+clamp((x-this.x0)/this.sc,-1.4,1.4).toFixed(2)},
+results(P){const wn=Math.sqrt(P.k/P.m),z=P.c/(2*Math.sqrt(P.k*P.m)),out={checks:[],vals:[['ωₙ = √(k/m)',fs(wn),'rad/s'],['fₙ',fs(wn/2/Math.PI),'Hz'],['Period τₙ = 2π/ωₙ',fs(2*Math.PI/wn),'s'],['Damping ratio ζ = c/2√(km)',fs(z),''],['Critical damping c_c = 2√(km)',fs(2*Math.sqrt(P.k*P.m)),'N·s/m'],['Initial energy',fs(.5*P.k*P.x0**2+.5*P.m*P.v0**2),'J']],eqs:'m ẍ + c ẋ + k x = 0\nωₙ = √(k/m)   ζ = c / (2√(km))\nωd = ωₙ √(1 − ζ²)   (ζ < 1)'};
+if(z<1){const wd=wn*Math.sqrt(1-z*z);out.vals.push(['Damped ωd',fs(wd),'rad/s'],['Damped period τd',fs(2*Math.PI/wd),'s']);if(z>0)out.vals.push(['Log decrement δ',fs(2*Math.PI*z/Math.sqrt(1-z*z)),''])}
+out.checks.push(ck(z<1?true:null,z===0?'Undamped: energy T + V stays constant.':z<1?'Underdamped (ζ < 1): oscillates with decaying amplitude.':Math.abs(z-1)<.02?'Critically damped (ζ ≈ 1): fastest return without overshoot.':'Overdamped (ζ > 1): creeps back with no oscillation.'));
+const lf=S.fr[S.fr.length-1];out.vals.push(['Energy lost by end of run',fs(Math.max(0,S.fr[0].r.E-lf.r.E)),'J']);return out}};
+
+/* ===== 7. Collision ===== */
+const CW=1.6;
+M.col={tab:'Collisions',name:'Impulse and momentum: 1D collision',hint:'Drag the arrows on the carts to set the velocities before impact.',
+params:[['m1','Mass m₁',.5,50,.1,2,'kg'],['m2','Mass m₂',.5,50,.1,2,'kg'],['u1','u₁',-20,20,.5,5,'m/s'],['u2','u₂',-20,20,.5,0,'m/s'],['e','Coefficient of restitution e',0,1,.05,1,''],['dt','Contact time Δt (for avg force)',.001,.5,.001,.01,'s']],T:5,
+presets:[['Elastic, equal masses',{m1:2,m2:2,u1:5,u2:0,e:1}],['Perfectly plastic (stick)',{m1:3,m2:1,u1:4,u2:-2,e:0}],['Light hits heavy',{m1:1,m2:8,u1:6,u2:0,e:1}],['Heavy hits light',{m1:8,m2:1,u1:4,u2:0,e:1}],['Partly elastic',{m1:2,m2:3,u1:5,u2:-1,e:.5}]],
+key:[['V','cart 1'],['E','cart 2']],
+q(P){const Mt=P.m1+P.m2,pt=P.m1*P.u1+P.m2*P.u2;return {pt,v1:(pt-P.m2*P.e*(P.u1-P.u2))/Mt,v2:(pt+P.m1*P.e*(P.u1-P.u2))/Mt}},
+init:P=>({x1:-5,x2:5,v1:P.u1,v2:P.u2,hit:0}),
+step(P,s,h){s.x1+=s.v1*h;s.x2+=s.v2*h;if(!s.hit&&s.x2-s.x1<=CW&&s.v1>s.v2){const q=this.q(P);s.v1=q.v1;s.v2=q.v2;s.hit=1}},
+out:(P,s)=>({v1:s.v1,v2:s.v2,p1:P.m1*s.v1,p2:P.m2*s.v2,p:P.m1*s.v1+P.m2*s.v2,K:.5*P.m1*s.v1**2+.5*P.m2*s.v2**2,x1:s.x1,x2:s.x2}),
+plots:[['velocity','m/s',[['v1','V'],['v2','E']]],['momentum','kg·m/s',[['p1','V'],['p2','E'],['p','ink']]],['kinetic energy','J',[['K','ink']]],['position','m',[['x1','V'],['x2','E']]]],
+draw(c,W,H,P,s,t){const sc=(W-30)/26,X=x=>W/2+x*sc,ry=H*.7;this.tips=[];ground(c,0,ry,W);
+const hf=S.fr.find(f=>f.st.hit);if(hf&&t>=hf.t&&t<hf.t+.25){const cxp=X((hf.r.x1+hf.r.x2)/2),k=(t-hf.t)/.25;c.save();c.globalAlpha=1-k;for(let i=0;i<8;i++){const a=i*Math.PI/4;line(c,[[cxp+Math.cos(a)*(10+30*k),ry-40+Math.sin(a)*(10+30*k)],[cxp+Math.cos(a)*(20+40*k),ry-40+Math.sin(a)*(20+40*k)]],C.E,3)}c.restore()}
+const kv=(S.drag&&this.kv)?this.kv:Math.min(14,sc*.9,W*.25/Math.max(Math.abs(P.u1),Math.abs(P.u2),5));this.kv=kv;
+[[s.x1,P.m1,C.V,s.v1,'₁'],[s.x2,P.m2,C.E,s.v2,'₂']].forEach(([x,m,col,v,n],i)=>{const h=msz(m,40,2,20,110),w=CW*sc;c.fillStyle=col;rrect(c,X(x)-w/2,ry-h-8,w,h,6);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();[-.28,.28].forEach(kk=>dot(c,X(x)+kk*w,ry-4,6,C.ink));label(c,'m'+n+' = '+m+' kg',X(x),ry-h-22,C.ink,'center',13);
+const ty=ry-h-52;if(S.vec||t===0)arrow(c,X(x),ty,v*kv,0,col,ft(v,1)+' m/s',3.5);if(t===0){this.tips.push([X(x)+v*kv,ty,i,X(x)]);handle(c,X(x)+v*kv,ty,col)}});
+const p1=P.m1*s.v1,p2=P.m2*s.v2,pm=Math.max(Math.abs(P.m1*P.u1)+Math.abs(P.m2*P.u2),1),bw=Math.min(W*.4,300),bx=W/2,yb=46;label(c,'momentum p = mv (kg·m/s)',bx,yb-14,C.muted,'center',12);line(c,[[bx,yb-2],[bx,yb+62]],C.muted,1);
+[[p1,C.V,'p₁'],[p2,C.E,'p₂'],[p1+p2,C.ink,'total']].forEach(([pv,col,n],i)=>{const w=pv/pm*bw/2;c.fillStyle=col;c.fillRect(Math.min(bx,bx+w),yb+i*20,Math.abs(w),14);label(c,n+' '+ft(pv,1),pv>=0?bx-8:bx+8,yb+i*20+7,col,pv>=0?'right':'left',12,MONO)});
+return P.u1<=P.u2?'u₁ ≤ u₂: the carts never meet':s.hit?'After impact':'Before impact'},
+pick(x,y){this.hit=(this.tips||[]).find(t=>Math.hypot(x-t[0],y-t[1])<28);return !!this.hit},
+drag(x){const P=PV.col,i=this.hit[2],cx=this.hit[3],v=Math.round(clamp((x-cx)/this.kv,-50,50)*2)/2;if(i)P.u2=v;else P.u1=v},
+results(P){const q=this.q(P),K0=.5*P.m1*P.u1**2+.5*P.m2*P.u2**2,K1=.5*P.m1*q.v1**2+.5*P.m2*q.v2**2,J=P.m1*(q.v1-P.u1),out={checks:[],vals:[],eqs:'m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂\ne = (v₂ − v₁) / (u₁ − u₂)\nJ = ∫F dt = Δp₁ = −Δp₂'};
+if(P.u1<=P.u2){out.checks.push(ck(false,'u₁ ≤ u₂: cart 1 never catches cart 2, no impact.'));return out}
+out.vals.push(['v₁ after',fs(q.v1),'m/s'],['v₂ after',fs(q.v2),'m/s'],['Total momentum',fs(q.pt),'kg·m/s'],['KE before',fs(K0),'J'],['KE after',fs(K1),'J'],['KE lost',fs(K0-K1)+' ('+ft(K0>0?100*(K0-K1)/K0:0,1)+'%)','J'],['Impulse on cart 1, J',fs(J),'N·s'],['Average force J/Δt',fs(J/P.dt),'N']);
+out.checks.push(ck(true,'Momentum before = after = '+fs(q.pt)+' kg·m/s.'));out.checks.push(ck(P.e===1?true:null,P.e===1?'e = 1: perfectly elastic, no KE lost.':P.e===0?'e = 0: perfectly plastic, the carts move together.':'0 < e < 1: some KE becomes heat, sound and deformation.'));if(P.e===1&&P.m1===P.m2)out.checks.push(ck(true,'Equal masses, elastic: the carts swap velocities.'));return out}};
+
+/* ===== 8. Swinging rod ===== */
+const pq=(P,th,w)=>{const al=-(3*G/(2*P.L))*Math.sin(th)-P.cf*w,h=P.L/2,ax=h*(al*Math.cos(th)-w*w*Math.sin(th)),ay=h*(al*Math.sin(th)+w*w*Math.cos(th));return {al,ax,ay,Rx:P.m*ax,Ry:P.m*ay+P.m*G}};
+M.pend={tab:'Swinging rod',name:'Rigid rod swinging about a pin: ΣM_O = I_O α',hint:'Drag the free end to set the release angle.',
+params:[['b','Release angle β',-179,179,1,60,'°'],['w0','Initial ω₀',-12,12,.1,0,'rad/s'],['L','Rod length L',.3,6,.1,1.5,'m'],['m','Mass m',.5,50,.1,2,'kg'],['cf','Pin friction (c/I)',0,5,.01,0,'1/s']],T:6,
+presets:[['Release from 60°',{b:60,w0:0,cf:0}],['Release horizontal',{b:90,w0:0,cf:0}],['Kick from the bottom',{b:0,w0:4,cf:0}],['Swings over the top',{b:0,w0:8,L:1.5,cf:0}],['With pin friction',{b:90,w0:0,cf:.6}]],
+key:[['F','mg, pin reaction R'],['A','aₙ, aₜ of G']],
+init:P=>({th:P.b*D2R,w:P.w0}),
+step(P,s,h){s.w+=pq(P,s.th,s.w).al*h;s.th+=s.w*h},
+out(P,s){const q=pq(P,s.th,s.w);return {th:s.th/D2R,w:s.w,al:q.al,R:Math.hypot(q.Rx,q.Ry),Rx:q.Rx,Ry:q.Ry}},
+plots:[['angle θ','°',[['th','P']]],['ω','rad/s',[['w','V']]],['α','rad/s²',[['al','A']]],['pin reaction','N',[['R','F'],['Rx','E'],['Ry','ink']]]],
+draw(c,W,H,P,s,t){const q=pq(P,s.th,s.w),ox=W/2,oy=H*.42,Lp=Math.min(W*.4,H*.42),sn=Math.sin(s.th),cs=Math.cos(s.th),E=[ox+sn*Lp,oy+cs*Lp],Gp=[ox+sn*Lp/2,oy+cs*Lp/2];this.E=E;this.o=[ox,oy];
+c.save();c.strokeStyle=C.line;c.setLineDash([3,5]);c.beginPath();c.arc(ox,oy,Lp,0,7);c.stroke();c.restore();
+if(S.trail)line(c,trail(f=>[ox+Math.sin(f.st.th)*Lp,oy+Math.cos(f.st.th)*Lp]).slice(-240),C.P,1.5);
+c.fillStyle=C.muted;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox-16,oy-26);c.lineTo(ox+16,oy-26);c.closePath();c.fill();c.fillRect(ox-30,oy-30,60,5);
+line(c,[[ox,oy],E],C.E,msz(P.m,12,2,5,28));dot(c,ox,oy,6,C.ink);dot(c,Gp[0],Gp[1],5,C.ink);label(c,'O',ox-18,oy+4,C.ink);label(c,'G',Gp[0]+14,Gp[1]-10,C.ink);
+if(S.vec){const k=80/(P.m*G),ka=60/G,an=s.w*s.w*P.L/2,at=q.al*P.L/2;arrowC(c,Gp[0],Gp[1],0,P.m*G*k,200,C.F,'mg');arrowC(c,ox,oy,q.Rx*k,-q.Ry*k,240,C.F,'R');if(S.comp){arrowC(c,ox,oy,q.Rx*k,0,240,C.F,'Rₓ',1.5,1);arrowC(c,ox,oy,0,-q.Ry*k,240,C.F,'Rᵧ',1.5,1)}
+arrowC(c,Gp[0],Gp[1],-sn*an*ka,-cs*an*ka,160,C.A,'aₙ',2.5);arrowC(c,Gp[0],Gp[1],cs*at*ka,-sn*at*ka,160,C.A,'aₜ',2.5)}
+if(t===0)handle(c,E[0],E[1],C.P);return 'ω = '+ft(s.w)+' rad/s   α = '+ft(q.al)+' rad/s²   |R| = '+ft(Math.hypot(q.Rx,q.Ry),1)+' N'},
+pick(x,y){return S.tc===0&&!!this.E&&Math.hypot(x-this.E[0],y-this.E[1])<28},
+drag(x,y){const [ox,oy]=this.o;PV.pend.b=Math.round(Math.atan2(x-ox,y-oy)/D2R)},
+results(P){const I=P.m*P.L**2/3,b=P.b*D2R,E=.5*I*P.w0**2+P.m*G*P.L/2*(1-Math.cos(b)),wb=Math.sqrt(2*E/I),need=P.m*G*P.L,q0=pq(P,b,P.w0),out={checks:[],vals:[['I_O = mL²/3',fs(I),'kg·m²'],['α at release',fs(q0.al),'rad/s²'],['ω at the bottom (energy)',fs(wb),'rad/s'],['Pin reaction at release',fs(Math.hypot(q0.Rx,q0.Ry)),'N'],['Small-swing period 2π√(2L/3g)',fs(2*Math.PI*Math.sqrt(2*P.L/(3*G))),'s']],eqs:'ΣM_O = I_O α:  −mg (L/2) sinθ = (mL²/3) α\naₙ = ω² L/2 (toward O)   aₜ = α L/2\nR + m g = m a_G   (pin reaction)'};
+let mx=0;for(const f of S.fr)mx=Math.max(mx,f.r.R);out.vals.push(['Largest |R| / mg',fs(mx/(P.m*G)),'']);
+out.checks.push(P.cf>0?ck(null,'Pin friction removes energy each swing.'):E>=need-1e-9?ck(true,'Energy ≥ mgL: the rod swings over the top.'):ck(null,'Energy < mgL: the rod swings back and forth.'));if(Math.abs(P.b)===90&&P.w0===0)out.checks.push(ck(true,'Released horizontal: α = 3g/2L and R = mg/4 at release.'));return out}};
+
+/* ===== 9. Rolling wheel + IC ===== */
+M.wheel={tab:'Rolling wheel & IC',name:'Velocity of points on a wheel and the instantaneous center (IC)',hint:'Drag the purple point P anywhere. Untick “No slip” and change ω to move the IC.',
+params:[['vG','Center velocity v_G',-8,8,.1,1.5,'m/s'],['R','Wheel radius R',.1,3,.05,.6,'m'],['ns','No slip (ω = v_G/R)',0,1,1,1,'bool'],['w','ω (clockwise)',-15,15,.1,2.5,'rad/s']],T:6,
+presets:[['Rolling without slip',{vG:1.5,R:.6,ns:1}],['Sliding on ice (no spin)',{vG:1.5,ns:0,w:0}],['Spinning in place',{vG:0,ns:0,w:3}],['Wheel spin (ω > v/R)',{vG:1,R:.6,ns:0,w:5}],['Skidding (ω < v/R)',{vG:2,R:.6,ns:0,w:1.5}]],
+key:[['V','point velocities'],['P','point P'],['F','IC'],['E','rim point path']],
+om:P=>P.ns?P.vG/P.R:P.w,
+init:()=>({x:0,ph:0}),
+step(P,s,h){s.x+=P.vG*h;s.ph+=this.om(P)*h},
+out(P,s){const w=this.om(P),mx=s.x-P.R*Math.sin(s.ph),my=P.R-P.R*Math.cos(s.ph),vx=P.vG-w*P.R*Math.cos(s.ph),vy=-w*P.R*Math.sin(s.ph);return {x:s.x,mx,my,ms:Math.hypot(vx,vy),phd:s.ph/D2R}},
+plots:[['center x_G','m',[['x','ink']]],['rim point height','m',[['my','E']]],['rim point speed','m/s',[['ms','V']]],['wheel angle φ','°',[['phd','P']]]],
+draw(c,W,H,P,s,t){const w=this.om(P),sc=Math.min(H*.4,220,W*.28)/Math.max(1,P.R),Rp=P.R*sc,gy=H*.74,cx=W*.45,cy=gy-Rp,X=x=>cx+(x-s.x)*sc,Y=y=>gy-y*sc;this.cxy=[cx,cy,sc];
+ground(c,0,gy,W);const tk=Math.max(.5,Math.pow(10,Math.ceil(Math.log10(60/sc))));for(let m=Math.floor((s.x-W/sc)/tk)*tk;m<=s.x+W/sc;m+=tk)line(c,[[X(m),gy],[X(m),gy+8]],C.muted,1.2);
+if(S.trail)line(c,trail(f=>[X(f.r.mx),Y(f.r.my)]),C.E,1.5,[2,4]);
+c.fillStyle='#fff';c.strokeStyle=C.ink;c.lineWidth=3;c.beginPath();c.arc(cx,cy,Rp,0,7);c.fill();c.stroke();for(let i=0;i<6;i++){const a=s.ph+i*Math.PI/3;line(c,[[cx,cy],[cx+Rp*Math.sin(a),cy-Rp*Math.cos(a)]],C.line,2)}const mk=[cx-Rp*Math.sin(s.ph),cy+Rp*Math.cos(s.ph)];dot(c,mk[0],mk[1],6,C.E);dot(c,cx,cy,5,C.ink);
+const vel=(rx,ry)=>[P.vG+w*ry,-w*rx],kv=Math.min(26,Rp*.9/Math.max(Math.abs(P.vG)+Math.abs(w)*P.R,.5)),ic=Math.abs(w)>1e-6?[cx,cy+P.vG/w*sc]:null;
+if(S.vec){for(let i=0;i<12;i++){const a=i*Math.PI/6,rx=P.R*Math.cos(a),ry=P.R*Math.sin(a),v=vel(rx,ry);arrow(c,cx+rx*sc,cy-ry*sc,v[0]*kv,-v[1]*kv,C.V,'',2.2)}arrow(c,cx,cy,P.vG*kv,0,C.V,'v_G',3)}
+if(ic&&Math.abs(ic[1]-cy)<H*2){c.save();c.strokeStyle=C.F;c.globalAlpha=.3;c.lineWidth=1;c.beginPath();c.arc(ic[0],ic[1],Math.abs(ic[1]-cy),0,7);c.stroke();c.restore();dot(c,ic[0],ic[1],7,C.F);label(c,'IC',ic[0]+16,ic[1]-12,C.F,'left',14)}
+const pr=PV.wheel._p||[.35,.9];PV.wheel._p=pr;const ppx=cx+pr[0]*sc,ppy=cy-pr[1]*sc,vp=vel(pr[0],pr[1]);this.pp=[ppx,ppy];if(ic)line(c,[ic,[ppx,ppy]],C.P,1.2,[4,4]);arrow(c,ppx,ppy,vp[0]*kv,-vp[1]*kv,C.P,'v_P',3.5);dot(c,ppx,ppy,6,C.P);handle(c,ppx,ppy,C.P);
+const slip=P.vG-w*P.R;return !ic?'ω = 0: every point has the same velocity, IC at infinity':Math.abs(slip)<1e-9?'Contact point has zero velocity: rolling without slip':'Contact point slips at '+ft(slip)+' m/s'},
+pick(x,y){return !!this.pp&&Math.hypot(x-this.pp[0],y-this.pp[1])<26},
+nore:true,
+drag(x,y){const [cx,cy,sc]=this.cxy,R=PV.wheel.R,b=1.5*Math.max(1,R);PV.wheel._p=[clamp((x-cx)/sc,-b,b),clamp((cy-y)/sc,-R,b)]},
+results(P){const w=this.om(P),pr=PV.wheel._p||[.35,.9],vp=[P.vG+w*pr[1],-w*pr[0]],out={checks:[],vals:[['ω',fs(w),'rad/s'],['v at top',fs(P.vG+w*P.R),'m/s'],['v at contact',fs(P.vG-w*P.R),'m/s'],['IC below center',Math.abs(w)>1e-9?fs(P.vG/w):'∞','m'],['|v_P|',fs(Math.hypot(vp[0],vp[1])),'m/s'],['P distance from IC',Math.abs(w)>1e-9?fs(Math.hypot(pr[0],pr[1]+P.vG/w)):'∞','m']],eqs:'v_P = v_G + ω × r_P/G\n|v_P| = ω · (distance from IC)\nNo slip:  v_G = ωR,  v_top = 2v_G,  v_contact = 0'};
+const sl=P.vG-w*P.R;out.checks.push(Math.abs(sl)<1e-9?ck(true,'No slip: IC is the contact point; the rim point traces a cycloid.'):ck(false,'The contact point slides at '+fs(sl)+' m/s, so the IC is not at the contact point.'));return out}};
+
+/* ===== 10. Slider-crank ===== */
+const ckf=(P,t)=>{const l=Math.max(P.l,P.r*1.05),f=t=>{const th=P.th0*D2R+P.w*t,s=P.r*Math.sin(th),dx=Math.sqrt(l*l-s*s);return {th,A:[P.r*Math.cos(th),s],xB:P.r*Math.cos(th)+dx,phi:Math.atan2(-s,dx)}},o=f(t),e=1e-4,wAB=(f(t+e).phi-f(t-e).phi)/(2*e),vB=(f(t+e).xB-f(t-e).xB)/(2*e),e2=1e-3,aB=(f(t+e2).xB-2*o.xB+f(t-e2).xB)/(e2*e2);return {...o,l,wAB,vB,aB,vA:[-P.r*P.w*Math.sin(o.th),P.r*P.w*Math.cos(o.th)]}};
+M.crank={tab:'Slider–crank',name:'Slider–crank: relative velocity and the IC of the connecting rod',hint:'Drag crank pin A to set the starting angle.',
+params:[['w','Crank speed ω',-10,10,.1,3,'rad/s'],['r','Crank length r',.05,2,.01,.3,'m'],['l','Rod length l',.1,6,.01,.9,'m'],['th0','Starting angle θ₀',0,360,1,30,'°']],T:4,
+presets:[['Normal engine',{w:3,r:.3,l:.9,th0:30}],['Short rod (large r/l)',{w:3,r:.4,l:.5,th0:30}],['Long rod (nearly harmonic)',{w:3,r:.2,l:2,th0:30}],['Reverse rotation',{w:-3,r:.3,l:.9,th0:30}]],
+key:[['V','velocities'],['F','IC of rod AB'],['P','crank pin A']],
+init:()=>({}),step(){},
+out(P,s,t){const k=ckf(P,t);return {xB:k.xB,vB:k.vB,aB:k.aB,wAB:k.wAB}},
+plots:[['piston x_B','m',[['xB','ink']]],['piston v_B','m/s',[['vB','V']]],['piston a_B','m/s²',[['aB','A']]],['rod ω_AB','rad/s',[['wAB','P']]]],
+draw(c,W,H,P,s,t){const k=ckf(P,t),sc=Math.min((W-150)/(P.r+k.l+.3),(H-150)/(2*P.r+.2)),ox=70+P.r*sc,oy=H*.58,X=x=>ox+x*sc,Y=y=>oy-y*sc,A=[X(k.A[0]),Y(k.A[1])],B=[X(k.xB),oy];this.A=A;this.o=[ox,oy];
+line(c,[[X(k.l-P.r)-40,oy-20],[X(k.l+P.r)+40,oy-20]],C.ink,2);line(c,[[X(k.l-P.r)-40,oy+20],[X(k.l+P.r)+40,oy+20]],C.ink,2);
+c.save();c.strokeStyle=C.line;c.setLineDash([3,5]);c.beginPath();c.arc(ox,oy,P.r*sc,0,7);c.stroke();c.restore();
+c.fillStyle=C.E;rrect(c,B[0]-26,oy-18,52,36,5);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();line(c,[A,B],C.V,8);line(c,[[ox,oy],A],C.ink,9);dot(c,ox,oy,7,C.ink);dot(c,A[0],A[1],6,C.P);dot(c,B[0],B[1],6,C.ink);label(c,'O',ox-16,oy+18,C.ink);label(c,'A',A[0]+14,A[1]-14,C.P);label(c,'B',B[0]+8,oy+32,C.ink);
+const kv=70/Math.max(P.r*Math.abs(P.w),.3);
+if(S.vec){if(Math.abs(Math.cos(k.th))>1e-3){const IC=[X(k.xB),Y(k.xB*Math.tan(k.th))];if(Math.abs(IC[1]-oy)<H*3){line(c,[[ox,oy],IC],C.F,1.2,[4,4]);line(c,[B,IC],C.F,1.2,[4,4]);dot(c,IC[0],IC[1],7,C.F);label(c,'IC',IC[0]+14,IC[1]-12,C.F,'left')}}
+arrowC(c,A[0],A[1],k.vA[0]*kv,-k.vA[1]*kv,200,C.V,'v_A');arrowC(c,B[0],B[1]-30,k.vB*kv,0,200,C.V,'v_B');const mx=(k.A[0]+k.xB)/2,my=k.A[1]/2,vM=[k.vA[0]-k.wAB*(my-k.A[1]),k.vA[1]+k.wAB*(mx-k.A[0])];arrowC(c,X(mx),Y(my),vM[0]*kv,-vM[1]*kv,200,C.V,'v_M',2.5);
+if(S.comp){const vr=[vM[0]-k.vA[0],vM[1]-k.vA[1]];arrowC(c,X(mx),Y(my),vr[0]*kv,-vr[1]*kv,200,C.P,'v_M/A',1.5,1)}}
+if(t===0)handle(c,A[0],A[1],C.P);return 'θ = '+ft(((k.th/D2R)%360+360)%360,1)+'°   ω_AB = '+ft(k.wAB)+' rad/s'},
+pick(x,y){return S.tc===0&&!!this.A&&Math.hypot(x-this.A[0],y-this.A[1])<26},
+drag(x,y){const [ox,oy]=this.o;PV.crank.th0=Math.round(((Math.atan2(oy-y,x-ox)/D2R)+360)%360)},
+results(P){const l=Math.max(P.l,P.r*1.05),out={checks:[],vals:[['Stroke = 2r',fs(2*P.r),'m'],['|v_A| = rω',fs(Math.abs(P.r*P.w)),'m/s'],['r / l',fs(P.r/l),''],['Crank period 2π/|ω|',P.w?fs(2*Math.PI/Math.abs(P.w)):'∞','s'],['Max ω_AB = rω/√(l²−r²)',fs(Math.abs(P.r*P.w)/Math.sqrt(l*l-P.r*P.r)),'rad/s']],eqs:'v_B = v_A + ω_AB × r_B/A\nIC of AB: line OA extended ∩ vertical through B\nx_B = r cosθ + √(l² − r² sin²θ)'};
+if(P.l<P.r*1.05)out.checks.push(ck(false,'Rod must be longer than the crank; l is treated as 1.05 r.'));out.checks.push(ck(null,'At θ = 0° and 180° the piston is at a dead centre: v_B = 0 and the IC of AB is at B.'));out.checks.push(ck(null,'Larger r/l makes the piston motion less like simple harmonic motion (see a_B).'));return out}};
+
+
+/* ===== Four-bar linkage (worksheet geometry) ===== */
+const fbGeo=P=>{const th=P.th*D2R,C0x=P.L1-P.L3*Math.cos(th),C0y=-P.L3*Math.sin(th);return {Dx:C0x,Dy:C0y-P.L2,C0x,C0y}};
+const fbAt=(P,th2,w2,a2,sg)=>{const G=fbGeo(P),Bx=P.L1*Math.cos(th2),By=P.L1*Math.sin(th2),ex=G.Dx-Bx,ey=G.Dy-By,e=Math.hypot(ex,ey);
+if(e<1e-9||e>P.L3+P.L2||e<Math.abs(P.L3-P.L2))return null;const ux=ex/e,uy=ey/e,a=(P.L3*P.L3-P.L2*P.L2+e*e)/(2*e),h=Math.sqrt(Math.max(0,P.L3*P.L3-a*a));
+if(sg===undefined){const c1=[Bx+a*ux-h*uy,By+a*uy+h*ux],c2=[Bx+a*ux+h*uy,By+a*uy-h*ux];sg=Math.hypot(c1[0]-G.C0x,c1[1]-G.C0y)<=Math.hypot(c2[0]-G.C0x,c2[1]-G.C0y)?1:-1}
+const Cx=Bx+a*ux-sg*h*uy,Cy=By+a*uy+sg*h*ux,rbx=Cx-Bx,rby=Cy-By,rdx=Cx-G.Dx,rdy=Cy-G.Dy;
+const a11=-rby,a12=rdy,a21=rbx,a22=-rdx,Dt=a11*a22-a12*a21;if(Math.abs(Dt)<1e-9)return null;const M2=(p,q)=>[(p*a22-a12*q)/Dt,(a11*q-a21*p)/Dt];
+const vBx=-w2*By,vBy=w2*Bx,[w3,w4]=M2(-vBx,-vBy),aBtx=-a2*By,aBty=a2*Bx,aBnx=-w2*w2*Bx,aBny=-w2*w2*By,aBx=aBtx+aBnx,aBy=aBty+aBny,
+[al3,al4]=M2(-aBx+w3*w3*rbx-w4*w4*rdx,-aBy+w3*w3*rby-w4*w4*rdy);
+const vCx=-w4*rdy,vCy=w4*rdx,aCx=-al4*rdy-w4*w4*rdx,aCy=al4*rdx-w4*w4*rdy;
+return {sg,th2,w2,a2,Bx,By,Cx,Cy,Dx:G.Dx,Dy:G.Dy,vBx,vBy,w3,w4,al3,al4,vCx,vCy,aCx,aCy,aBtx,aBty,aBnx,aBny,aBx,aBy,rbx,rby,
+smu:Math.abs(rbx*rdy-rby*rdx)/(P.L3*P.L2),vrx:-w3*rby,vry:w3*rbx,atx:-al3*rby,aty:al3*rbx,anx:-w3*w3*rbx,any:-w3*w3*rby,th4:Math.atan2(rdy,rdx)/D2R}};
+const fbSg=P=>{const k=fbAt(P,0,0,0);return k?k.sg:1};
+const fbAlpha=P=>{if(!P.ab0)return P.aAB;const s=fbSg(P),k0=fbAt(P,0,-P.wAB,0,s),k1=fbAt(P,0,-P.wAB,-1,s);if(!k0||!k1||Math.abs(k1.al3-k0.al3)<1e-12)return P.aAB;return k0.al3/(k0.al3-k1.al3)};
+const fbClass=P=>{const G=fbGeo(P),g=Math.hypot(G.Dx,G.Dy),Ls=[g,P.L1,P.L2,P.L3],L=Ls.slice().sort((a,b)=>a-b),gr=L[0]+L[3]<=L[1]+L[2]+1e-12,sh=L[0];
+return {g,gr,sum1:L[0]+L[3],sum2:L[1]+L[2],type:!gr?'Non-Grashof: no link turns fully, so arm AB can only swing':sh===P.L1?'Grashof crank–rocker: arm AB can turn fully':sh===g?'Grashof double crank: AB and CD both turn fully':sh===P.L2?'Grashof: CD is the shortest, so CD could turn fully but AB only swings':'Grashof double rocker: AB only swings'}};
+M.fourbar={tab:'Four-bar linkage',name:'Four-bar linkage: arm AB, member BC and arm CD',hint:'Geometry as in the Midterm #2 review figure; the teacher can change L1, L2, L3, θ and α_AB. The motor at A turns arm AB. Clockwise ω_AB is positive; results use counter-clockwise positive.',
+params:[['wAB','Crank speed ω_AB (clockwise +)',-8,8,.1,3,'rad/s'],['vrel','Show v_C using B as reference',0,1,1,1,'bool'],['arel','Show a_C using B as reference',0,1,1,0,'bool']],T:4,
+presets:[['Velocity of C (B as reference)',{wAB:3,vrel:1,arel:0}],['Acceleration of C (B as reference)',{wAB:3,vrel:0,arel:1}],['Velocity and acceleration',{wAB:3,vrel:1,arel:1}],['Slow crank (1 rad/s)',{wAB:1}],['Fast crank (8 rad/s)',{wAB:8}],['Counter-clockwise crank',{wAB:-3}]],
+extra:[['L1','Arm AB, L1',.05,3,.01,'m'],['L2','Arm CD, L2',.05,3,.01,'m'],['L3','Member BC, L3',.1,5,.01,'m'],['th','Angle θ of BC at C',5,175,1,'°'],['aAB','α_AB, clockwise + (ignored if the next box is ticked)',-100,100,.1,'rad/s²'],['ab0','Choose α_AB so that α_BC = 0 at t = 0',0,1,1,'bool'],['swing','Motor reverses before a toggle',0,1,1,'bool']],extraDef:{L1:.6,L2:.3,L3:1,th:60,aAB:0,ab0:0,swing:1},
+key:[['V','velocity'],['A','acceleration'],['P','relative to B']],
+init:P=>{const sg=fbSg(P),a2=-fbAlpha(P);return {th2:0,w2:-P.wAB,a2,sg,end:fbAt(P,0,-P.wAB,a2,sg)?0:1}},
+step(P,s,h){const t2=s.th2+s.w2*h+.5*s.a2*h*h,kk=fbAt(P,t2,s.w2,s.a2,s.sg);if(kk&&(kk.smu>.2||!P.swing)){s.th2=t2;s.w2+=s.a2*h}else if(P.swing){s.w2=-s.w2;s.a2=-s.a2;s.flip=(s.flip||0)+1;if(s.flip>4000)s.end=1}else s.end=1},
+out(P,s){const k=fbAt(P,s.th2,s.w2,s.a2,s.sg);if(!k)return {w3:0,w4:0,al3:0,al4:0,vC:0,aC:0,th2:0,Cx:0,Cy:0};return {th2:-s.th2/D2R,w3:k.w3,w4:k.w4,al3:k.al3,al4:k.al4,vC:Math.hypot(k.vCx,k.vCy),aC:Math.hypot(k.aCx,k.aCy),Cx:k.Cx,Cy:k.Cy}},
+plots:[['arm AB angle (clockwise +)','°',[['th2','ink']]],['ω_BC, ω_CD (ccw +)','rad/s',[['w3','V'],['w4','E']]],['α_BC, α_CD (ccw +)','rad/s²',[['al3','A'],['al4','E']]],['speed of C','m/s',[['vC','V']]]],
+draw(c,W,H,P,s,t){const k=fbAt(P,s.th2,s.w2,s.a2,s.sg),G=fbGeo(P),rA=.32*P.L1,rD=.55*P.L2;
+let x0=Math.min(-rA,G.Dx-rD),x1=Math.max(P.L1,rA,G.Dx+rD),y0=Math.min(-rA,G.Dy-rD),y1=Math.max(rA,P.L1*.2);for(const f of S.fr){x0=Math.min(x0,f.r.Cx-.05);x1=Math.max(x1,f.r.Cx+.05);y0=Math.min(y0,f.r.Cy);y1=Math.max(y1,f.r.Cy)}x0=Math.min(x0,-P.L1);x1=Math.max(x1,P.L1);y1=Math.max(y1,P.L1*.6);y0=Math.min(y0,-P.L1*.6);
+const V=(S.drag&&this.v)?this.v:(()=>{const sc=Math.min((W-120)/(x1-x0),(H-110)/(y1-y0));return {sc,ox:W/2-(x0+x1)/2*sc,oy:H/2+(y0+y1)/2*sc}})();this.v=V;const sc=V.sc,X=x=>V.ox+x*sc,Y=y=>V.oy-y*sc;
+const disk=(x,y,r,ang,lab)=>{c.save();const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#e4e9f0');g.addColorStop(1,'#9aa6b6');c.fillStyle=g;c.strokeStyle='#5d6b7f';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+c.strokeStyle='rgba(20,33,61,.35)';c.lineWidth=2;for(let i=0;i<3;i++){const q=ang+i*2.094;c.beginPath();c.moveTo(x+Math.cos(q)*r*.35,y-Math.sin(q)*r*.35);c.lineTo(x+Math.cos(q)*r*.85,y-Math.sin(q)*r*.85);c.stroke()}
+c.fillStyle='#fff';c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.stroke();dot(c,x,y,3,C.ink);c.restore();if(S.lab)label(c,lab,x-r-14,y,C.ink,'center',15)};
+const plate=(p,q,w0,w1,col)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;c.save();c.fillStyle=col;c.strokeStyle='#5d6b7f';c.lineWidth=1.3;c.beginPath();c.moveTo(p[0]+nx*w0,p[1]+ny*w0);c.lineTo(q[0]+nx*w1,q[1]+ny*w1);c.arc(q[0],q[1],w1,Math.atan2(ny,nx),Math.atan2(-ny,-nx));c.lineTo(p[0]-nx*w0,p[1]-ny*w0);c.arc(p[0],p[1],w0,Math.atan2(-ny,-nx),Math.atan2(ny,nx));c.closePath();c.fill();c.stroke();c.restore()};
+const A=[X(0),Y(0)],Dp=[X(G.Dx),Y(G.Dy)];
+disk(A[0],A[1],rA*sc,k?k.th2:0,'A');disk(Dp[0],Dp[1],rD*sc,k?k.th4*D2R:Math.PI/2,'D');
+if(k&&Math.abs(k.w2)>1e-6){const ccw=k.w2>0,R=rA*sc+14,q0=ccw?-.3:Math.PI+.3,q1=ccw?-.3+2.2:Math.PI+.3-2.2;c.save();c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(A[0],A[1],R,-q0,-q1,ccw);c.stroke();const ex=A[0]+R*Math.cos(q1),ey=A[1]-R*Math.sin(q1),tx=ccw?-Math.sin(q1):Math.sin(q1),ty=ccw?-Math.cos(q1):Math.cos(q1);c.fillStyle=C.ink;c.beginPath();c.moveTo(ex+tx*10,ey+ty*10);c.lineTo(ex-ty*6,ey+tx*6);c.lineTo(ex+ty*6,ey-tx*6);c.closePath();c.fill();c.restore();
+label(c,'ω_AB = '+ft(Math.abs(k.w2))+' rad/s '+(ccw?'↺':'↻'),A[0],A[1]+R+18,C.ink,'center',12);label(c,Math.abs(k.a2)<1e-9?'constant crank speed':'α_AB = '+ft(Math.abs(k.a2))+' rad/s² '+(k.a2*k.w2>=0?'(speeding up)':'(slowing down)'),A[0],A[1]+R+34,C.muted,'center',11);label(c,'MOTOR',A[0],A[1]-rA*sc-12,C.muted,'center',11)}
+if(!k)return 'These lengths cannot be joined. Change L1, L2, L3 or θ.';
+const B=[X(k.Bx),Y(k.By)],Cc=[X(k.Cx),Y(k.Cy)];
+if(S.trail){c.save();c.strokeStyle=C.line;c.setLineDash([3,5]);c.beginPath();c.arc(Dp[0],Dp[1],P.L2*sc,0,7);c.stroke();c.beginPath();c.arc(A[0],A[1],P.L1*sc,0,7);c.stroke();c.restore();line(c,S.fr.map(f=>[X(f.r.Cx),Y(f.r.Cy)]),C.muted,1.2,[2,4])}
+plate(Dp,Cc,Math.max(9,P.L2*sc*.16),7,'#b9c3d1');plate(A,B,Math.max(12,P.L1*sc*.12),8,'#c7d0dc');plate(B,Cc,4,4,'#a9b4c3');
+for(const p of [B,Cc]){c.save();c.fillStyle='#fff';c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],6.5,0,7);c.fill();c.stroke();c.restore();dot(c,p[0],p[1],2.5,C.ink)}
+if(S.lab){label(c,'B',B[0]+16,B[1]-14,C.ink,'center',15);label(c,'C',Cc[0]-16,Cc[1]-10,C.ink,'center',15);
+if(t===0){label(c,'L1',(A[0]+B[0])/2,Math.min(A[1],B[1])-rA*sc*.6-6,C.muted,'center',13);label(c,'L3',(B[0]+Cc[0])/2+18,(B[1]+Cc[1])/2,C.muted,'left',13);label(c,'L2',(Dp[0]+Cc[0])/2-22,(Dp[1]+Cc[1])/2,C.muted,'right',13);
+const tb=Math.atan2(k.By-k.Cy,k.Bx-k.Cx);c.save();c.strokeStyle=C.muted;c.lineWidth=1.2;line(c,[Cc,[Cc[0]+46,Cc[1]]],C.muted,1);c.beginPath();c.arc(Cc[0],Cc[1],30,-tb,0,tb<0);c.stroke();c.restore();label(c,'θ = '+P.th+'°',Cc[0]+40,Cc[1]-16,C.muted,'left',12)}}
+const r0=S.fr[0],k0=fbAt(P,0,-P.wAB,-fbAlpha(P),s.sg)||k,vm=Math.max(Math.hypot(k0.vBx,k0.vBy),Math.hypot(k0.vCx,k0.vCy),Math.hypot(k0.vrx,k0.vry),.05),am=Math.max(Math.hypot(k0.aBx,k0.aBy),Math.hypot(k0.aCx,k0.aCy),Math.hypot(k0.anx,k0.any),Math.hypot(k0.atx,k0.aty),.05),
+kv=Math.min(W,H)*.2/vm,ka=Math.min(W,H)*.2/am,cap=Math.min(W,H)*.42;
+if(S.vec){arrowC(c,B[0],B[1],k.vBx*kv,-k.vBy*kv,cap,C.V,'v_B',3);if(!P.vrel)arrowC(c,Cc[0],Cc[1],k.vCx*kv,-k.vCy*kv,cap,C.V,'v_C',3)}
+if(P.vrel){const t1=[Cc[0]+k.vBx*kv,Cc[1]-k.vBy*kv];arrowC(c,Cc[0],Cc[1],k.vBx*kv,-k.vBy*kv,cap,C.V,'v_B',2,1);arrowC(c,t1[0],t1[1],k.vrx*kv,-k.vry*kv,cap,C.P,'v_C/B = ω_BC × r_C/B',2.5);arrowC(c,Cc[0],Cc[1],k.vCx*kv,-k.vCy*kv,cap,C.V,'v_C',3.5)}
+if(P.arel){const p1=[Cc[0]+k.aBx*ka,Cc[1]-k.aBy*ka],p2=[p1[0]+k.atx*ka,p1[1]-k.aty*ka];arrowC(c,Cc[0],Cc[1],k.aBx*ka,-k.aBy*ka,cap,C.A,'a_B',2,1);
+if(Math.hypot(k.atx,k.aty)*ka>3)arrowC(c,p1[0],p1[1],k.atx*ka,-k.aty*ka,cap,C.P,'α_BC × r_C/B',2.5);arrowC(c,p2[0],p2[1],k.anx*ka,-k.any*ka,cap,C.E,'−ω_BC² r_C/B',2.5);arrowC(c,Cc[0],Cc[1],k.aCx*ka,-k.aCy*ka,cap,C.A,'a_C',3.5);
+if(S.comp){arrowC(c,B[0],B[1],k.aBtx*ka,-k.aBty*ka,cap,C.A,'(a_B)t',1.5,1);arrowC(c,B[0],B[1],k.aBnx*ka,-k.aBny*ka,cap,C.A,'(a_B)n',1.5,1)}}
+return 'ω_BC = '+ft(k.w3)+' rad/s   ω_CD = '+ft(k.w4)+' rad/s   α_BC = '+ft(k.al3)+' rad/s²'+(s.flip&&P.swing?'   (motor reverses at each end of the swing)':'')},
+
+results(P){const g=fbClass(P),aE=fbAlpha(P),sg=fbSg(P),k=fbAt(P,0,-P.wAB,-aE,sg),lf=S.fr[S.fr.length-1],m=(x,y)=>fs(Math.hypot(x,y)),cw=w=>(w<0?'cw':w>0?'ccw':''),
+out={checks:[],vals:[],eqs:'v_C = v_B + ω_BC × r_C/B          (B as reference)\na_C = a_B + α_BC × r_C/B − ω_BC² r_C/B\nC on arm CD:  v_C = ω_CD × r_C/D\n              a_C = α_CD × r_C/D − ω_CD² r_C/D\nv_B = ω_AB L1   (a_B)t = α_AB L1   (a_B)n = ω_AB² L1'};
+if(!k){out.checks.push(ck(false,'These lengths cannot be joined. Change L1, L2, L3 or θ.'));return out}
+out.vals=[['L1, L2, L3',fs(P.L1)+', '+fs(P.L2)+', '+fs(P.L3),'m'],['θ',fs(P.th),'°'],['Values at t = 0 (AB horizontal)','',''],['v_B = ω_AB L1',fs(Math.abs(P.wAB)*P.L1),'m/s'],['α_AB'+(P.ab0?' (gives α_BC = 0)':''),fs(aE),'rad/s² cw+'],['ω_BC',fs(Math.abs(k.w3))+' '+cw(k.w3),'rad/s'],['ω_CD',fs(Math.abs(k.w4))+' '+cw(k.w4),'rad/s'],['v_C/B = ω_BC L3',m(k.vrx,k.vry),'m/s'],['v_C',m(k.vCx,k.vCy),'m/s'],['v_C (x, y)',fs(k.vCx)+', '+fs(k.vCy),'m/s'],
+['(a_B)t = α_AB L1',m(k.aBtx,k.aBty),'m/s²'],['(a_B)n = ω_AB² L1',m(k.aBnx,k.aBny),'m/s²'],['α_BC',fs(Math.abs(k.al3))+' '+cw(k.al3),'rad/s²'],['α_CD',fs(Math.abs(k.al4))+' '+cw(k.al4),'rad/s²'],['(a_C/B)t = α_BC L3',m(k.atx,k.aty),'m/s²'],['(a_C/B)n = ω_BC² L3',m(k.anx,k.any),'m/s²'],['a_C',m(k.aCx,k.aCy),'m/s²'],['a_C (x, y)',fs(k.aCx)+', '+fs(k.aCy),'m/s²'],['Ground distance AD',fs(g.g),'m']];
+out.checks.push(ck(null,'At t = 0, AB is horizontal so v_B is vertical, and CD is vertical so v_C is horizontal.'));
+if(P.ab0)out.checks.push(ck(true,'α_AB = '+fs(aE)+' rad/s² (clockwise +) makes α_BC = 0 at t = 0, as in the worksheet. Only the centripetal part of a_C/B is left.'));else out.checks.push(ck(null,(Math.abs(aE)<1e-12?'Constant crank speed (α_AB = 0): a_B is purely centripetal. ':'')+'α_BC = '+fs(k.al3)+' rad/s², so a_C/B has both a tangential and a centripetal part.'));
+out.checks.push(ck(g.gr?true:null,g.type+'.'));if(lf.st.flip&&P.swing)out.checks.push(ck(null,'Arm AB can only swing in this geometry: near the toggle positions (BC and CD almost in line) the motor reverses.'));else if(lf.st.end&&lf.t<P.T-1e-6)out.checks.push(ck(false,'The run stops at t = '+ft(lf.t)+' s: BC and CD line up (toggle).'));
+return out}};
+
+/* ===== 11. Sliding rod ===== */
+M.ladder={tab:'Sliding rod',name:'Rod sliding on a smooth wall and floor',hint:'Drag the top end B to set the starting angle.',
+params:[['L','Rod length L',.5,10,.1,3,'m'],['th0','Starting angle θ₀',1,89,1,70,'°']],T:4,
+presets:[['Nearly upright',{th0:84}],['Medium angle',{th0:60}],['Long rod',{L:5,th0:70}]],
+key:[['V','velocities'],['F','IC'],['P','path of G']],
+init:P=>({th:P.th0*D2R,w:0}),
+step(P,s,h){const al=-(3*G/(2*P.L))*Math.cos(s.th);s.w+=al*h;s.th+=s.w*h;if(Math.sin(s.th)<=2/3*Math.sin(P.th0*D2R)||s.th<=.01)s.end=1},
+out:(P,s)=>({th:s.th/D2R,w:Math.abs(s.w),vA:-P.L*Math.sin(s.th)*s.w,vB:Math.abs(P.L*Math.cos(s.th)*s.w)}),
+plots:[['angle θ','°',[['th','P']]],['ω','rad/s',[['w','V']]],['v_A (floor end)','m/s',[['vA','V']]],['v_B (wall end)','m/s',[['vB','V']]]],
+draw(c,W,H,P,s,t){const sc=Math.min((W-140)/P.L,(H-80)/P.L),ox=70,oy=H-34,X=x=>ox+x*sc,Y=y=>oy-y*sc,cs=Math.cos(s.th),sn=Math.sin(s.th);
+c.fillStyle=C.grid;c.fillRect(0,oy,W,H-oy);c.fillRect(ox-16,0,16,oy);line(c,[[ox,0],[ox,oy],[W,oy]],C.ink,2);
+const A=[X(P.L*cs),Y(0)],B=[X(0),Y(P.L*sn)],Gp=[(A[0]+B[0])/2,(A[1]+B[1])/2],IC=[A[0],B[1]];
+if(S.trail)line(c,trail(f=>[X(P.L/2*Math.cos(f.st.th)),Y(P.L/2*Math.sin(f.st.th))]),C.P,1.5,[2,4]);
+line(c,[A,B],C.E,10);dot(c,A[0],A[1],6,C.ink);dot(c,B[0],B[1],6,C.ink);dot(c,Gp[0],Gp[1],5,C.ink);label(c,'A',A[0]+14,A[1]+14,C.ink);label(c,'B',B[0]+16,B[1]-12,C.ink);label(c,'G',Gp[0]+14,Gp[1]-6,C.ink);
+const vA=-P.L*sn*s.w,vB=P.L*cs*s.w,kv=140/Math.sqrt(3*G*P.L);
+if(S.vec){line(c,[A,IC],C.F,1.2,[4,4]);line(c,[B,IC],C.F,1.2,[4,4]);line(c,[Gp,IC],C.F,1,[2,4]);dot(c,IC[0],IC[1],7,C.F);label(c,'IC',IC[0]+14,IC[1]-12,C.F,'left');
+arrow(c,A[0],A[1],vA*kv,0,C.V,'v_A');arrow(c,B[0],B[1],0,-vB*kv,C.V,'v_B');const gx=-P.L/2*sn*s.w,gy=P.L/2*cs*s.w;arrow(c,Gp[0],Gp[1],gx*kv,-gy*kv,C.V,'v_G',2.5)}
+c.strokeStyle=C.muted;c.lineWidth=1.5;c.beginPath();c.arc(A[0],A[1],34,Math.PI,Math.PI+s.th,false);c.stroke();label(c,'θ = '+ft(s.th/D2R,1)+'°',A[0]-46,A[1]-14,C.muted,'right',13);
+if(t===0)handle(c,B[0],B[1],C.P);this.B=B;this.tf=[oy,sc];return s.end?'End B leaves the wall here (sin θ = ⅔ sin θ₀)':'The IC is the corner of the rectangle formed with the wall and floor'},
+pick(x,y){return S.tc===0&&!!this.B&&Math.hypot(x-this.B[0],y-this.B[1])<28},
+drag(x,y){const P=PV.ladder,[oy,sc]=this.tf;P.th0=Math.round(clamp(Math.asin(clamp((oy-y)/sc/P.L,0,1))/D2R,1,89))},
+results(P){const s0=Math.sin(P.th0*D2R),ts=Math.asin(2/3*s0),ws=Math.sqrt(3*G*(s0-Math.sin(ts))/P.L),lf=S.fr[S.fr.length-1],out={checks:[ck(true,'Energy: mg(L/2) sinθ₀ = mg(L/2) sinθ + ½ (mL²/3) ω²')],vals:[['Angle when B leaves wall',ft(ts/D2R,1),'°'],['ω at that moment',fs(ws),'rad/s'],['Time to leave wall',lf.st.end?fs(lf.t):'beyond duration','s'],['IC to G distance',fs(P.L/2),'m']],eqs:'IC = (L cosθ, L sinθ)\nv_A = L ω sinθ    v_B = L ω cosθ    v_G = ω L/2\nω² = 3g (sinθ₀ − sinθ) / L'};out.checks.push(ck(null,'G moves on a circle of radius L/2 about the corner (purple dotted path).'));return out}};
+
+/* ===== 12. Rolling race ===== */
+const RB=[['Hoop',1,'F'],['Solid cylinder',.5,'V'],['Solid sphere',.4,'A'],['Sliding block',0,'P']],TL=6;
+const rr=(P,k)=>{const th=P.th*D2R;if(k===0)return {a:G*Math.sin(th),al:0,slip:false};const req=k*Math.tan(th)/(1+k);if(P.us>=req)return {a:G*Math.sin(th)/(1+k),al:G*Math.sin(th)/(1+k)/.15,slip:false,req};return {a:G*(Math.sin(th)-P.us*Math.cos(th)),al:P.us*G*Math.cos(th)/(k*.15),slip:true,req}};
+M.race={tab:'Rolling race',name:'Rigid bodies rolling down an incline: who wins?',hint:'Mass and radius do not matter; the mass distribution I = k m R² does.',
+params:[['th','Incline angle θ',1,89,1,20,'°'],['us','μs between surfaces',0,2,.01,.3,'']],T:6,
+presets:[['All roll without slip',{th:20,us:.3}],['Steep: some slip',{th:50,us:.25}],['Frictionless',{th:25,us:0}]],
+key:RB.map(([n,,c])=>[c,n]),
+init:()=>({b:RB.map(()=>({s:0,v:0,ph:0,w:0,tf:-1}))}),
+step(P,st,h){let all=true;st.b.forEach((b,i)=>{if(b.tf>=0)return;all=false;const r=rr(P,RB[i][1]);b.v+=r.a*h;b.s+=b.v*h;b.w+=r.al*h;b.ph+=b.w*h;if(b.s>=TL){b.s=TL;b.tf=1}});if(all)st.end=1},
+out(P,st){const o={};st.b.forEach((b,i)=>{o['s'+i]=b.s;o['v'+i]=b.v});return o},
+plots:[['distance s','m',RB.map(([,,c],i)=>['s'+i,c])],['speed v','m/s',RB.map(([,,c],i)=>['v'+i,c])]],
+draw(c,W,H,P,st,t){const th=P.th*D2R,cs=Math.cos(th),sn=Math.sin(th),r=Math.min(16,H*.035),gap=2*r+10,sc=Math.min((W-120)/(TL*cs+.3),(H-70-4*gap*cs)/(TL*sn+.01)),x0=50,y0=H-26-TL*sn*sc,u=[cs,sn],n=[sn,-cs],bx=x0+TL*cs*sc,by=y0+TL*sn*sc;
+c.fillStyle=C.grid;c.beginPath();c.moveTo(x0,y0);c.lineTo(bx,by);c.lineTo(x0,by);c.closePath();c.fill();line(c,[[0,by],[W,by]],C.ink,2);
+RB.forEach(([nm,k,col],i)=>{const off=i*gap,lx=x0+n[0]*off,ly=y0+n[1]*off;line(c,[[lx,ly],[lx+u[0]*TL*sc,ly+u[1]*TL*sc]],i?C.line:C.ink,i?1.5:2.5);
+const b=st.b[i],px=lx+u[0]*b.s*sc+n[0]*r,py=ly+u[1]*b.s*sc+n[1]*r;if(k===0){c.fillStyle=C[col];c.save();c.translate(px,py);c.rotate(th);c.fillRect(-r,-r,2*r,2*r);c.restore()}else{dot(c,px,py,r,C[col]);if(k===1)dot(c,px,py,r*.62,'#fff');line(c,[[px,py],[px+Math.cos(b.ph)*r,py+Math.sin(b.ph)*r]],C.ink,2)}
+const rs=rr(P,k);if(rs.slip&&b.tf<0&&b.s>0)label(c,'slipping',px,py-r-12,C.F,'center',12);if(b.tf>=0){const fi=S.fr.find(f=>f.st.b[i].tf>=0);label(c,nm+'  '+ft(fi?fi.t:t,2)+' s',lx+u[0]*TL*sc+n[0]*6-8,ly+u[1]*TL*sc+n[1]*6-r-8,C[col],'right',13)}});
+line(c,[[bx,by],[bx+n[0]*4*gap,by+n[1]*4*gap]],C.F,2,[5,4]);label(c,'finish',bx+n[0]*4*gap+4,by+n[1]*4*gap-12,C.F,'center',13);return 'Track length 6 m'},
+results(P){const th=P.th*D2R,out={checks:[],vals:[],eqs:'Rolling, no slip:  a = g sinθ / (1 + k),  I = k m R²\nNeeds μs ≥ k tanθ / (1 + k)\nSlipping:  a = g (sinθ − μ cosθ)'};
+const tbl=RB.map(([n,k],i)=>{const r=rr(P,k),fi=S.fr.find(f=>f.st.b[i].tf>=0);return [n,k,r,fi?fi.t:NaN]});
+out.html='<table><tr><th>Body</th><th>k</th><th>a (m/s²)</th><th>μs needed</th><th>time (s)</th></tr>'+tbl.map(([n,k,r,tt])=>`<tr><td>${esc(n)}${r.slip?' (slips)':''}</td><td class="n">${k}</td><td class="n">${fs(r.a)}</td><td class="n">${k?fs(k*Math.tan(th)/(1+k)):'–'}</td><td class="n">${isFinite(tt)?fs(tt):'–'}</td></tr>`).join('')+'</table>';
+const sl=tbl.filter(x=>x[2].slip);out.checks.push(sl.length?ck(false,sl.map(x=>x[0]).join(', ')+' slip: μs is below what they need.'):ck(true,'All round bodies roll without slipping.'));out.checks.push(ck(null,'Smaller k (mass nearer the centre) wins: sphere beats cylinder beats hoop.'));return out}};
+
+/* ================= framework ================= */
+const PV={};for(const id in M){PV[id]={};for(const [k,,,,,v] of M[id].params)PV[id][k]=v;PV[id].T=M[id].T;if(M[id].extraDef)Object.assign(PV[id],M[id].extraDef)}
+const ids=Object.keys(M);
+const CHAP=[['Particle kinematics',['kin','proj','polar']],['Particle kinetics',['force','pulley','spring','col']],['Rigid bodies',['pend','fourbar','wheel','crank','ladder','race']]];
+$('#chap').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)location.hash=b.dataset.id});
+const sim=$('#sim'),pc=$('#plots');
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function simulate(from){const m=M[S.id],P=PV[S.id],f=S.fr[from];S.fr.length=from+1;const st=clone(f.st);let t=f.t,k=0;const T=P.T;
+while(t<T-1e-9&&!st.end){m.step(P,st,H_);t+=H_;if(++k%REC===0||st.end||t>=T-1e-9)S.fr.push({t:Math.min(t,T),st:clone(st),r:m.out(P,st,t)})}
+stats()}
+function full(){const m=M[S.id],P=PV[S.id],st=m.init(P);S.fr=[{t:0,st:clone(st),r:m.out(P,st,0)}];simulate(0);S.i=0;S.tc=0;S.play=false;renderRes();sync()}
+function stats(){const m=M[S.id];S.st={};for(const [,,ser] of m.plots)for(const [k] of ser){let mx=-Infinity,mn=Infinity,tx=0,tn=0;for(const f of S.fr){const v=f.r[k];if(v>mx){mx=v;tx=f.t}if(v<mn){mn=v;tn=f.t}}S.st[k]={mx,mn,tx,tn}}}
+function seek(t){const end=S.fr[S.fr.length-1].t;S.tc=clamp(t,0,end);let i=Math.min(Math.round(S.tc*120),S.fr.length-1);while(i>0&&S.fr[i].t>S.tc+1e-9)i--;while(i<S.fr.length-1&&S.fr[i+1].t<=S.tc+1e-9)i++;S.i=i}
+
+
+/* ================= learning content ================= */
+const lastF=()=>S.fr[S.fr.length-1],absMax=k=>Math.max(Math.abs(S.st[k].mx),Math.abs(S.st[k].mn));
+const LEARN={
+kin:{idea:'Acceleration is the rate of change of velocity: v = v₀ + a t and r = r₀ + v₀ t + ½ a t². The velocity arrow always turns toward the acceleration arrow. If they are not parallel, the path curves.',
+tries:[['Set a = 0. What path do you get, and what does the speed plot look like?',{v0x:8,v0y:0,ax:0,ay:0},'A straight line at constant speed. The speed plot is flat at 8 m/s.'],
+['v₀ = 5 m/s to the right, a = −2 m/s². When and where does the particle stop and turn back?',{v0x:5,v0y:0,ax:-2,ay:0},'v = 0 at t = v₀/|a| = 2.5 s, at x = v₀²/(2|a|) = 6.25 m. After that it moves back to the left.'],
+['Use a = g downward. Where on the path is the speed smallest, and what is it?',{v0x:8,v0y:6,ax:0,ay:-9.81},'At the top, where vᵧ = 0. The speed there equals vₓ = 8 m/s, because aₓ = 0 keeps vₓ constant.']],
+pred:['Speed |v| at the end of the run (t = T)','m/s',()=>lastF().r.sp]},
+force:{idea:'Newton’s second law along the surface: ΣF = m a. Friction is static (any value up to μs N) until the block slides; then it is μk N and opposes the velocity. Pulling upward at an angle reduces N, and so reduces friction.',
+tries:[['Push 30 N on 10 kg with μs = 0.4. Does the block move?',{v0:0,P:30,al:0,m:10,th:0,us:.4,uk:.3},'No. Maximum static friction is μs·mg = 0.4 × 98.1 = 39.2 N, more than 30 N. So a = 0 and friction is exactly −30 N.'],
+['Pull with 60 N at α = 30° instead of 0°. Does the acceleration go up or down?',{v0:0,P:60,al:30,m:10,th:0,us:.4,uk:.3},'Slightly up: about 3.06 → 3.15 m/s². The push along the floor drops (60 → 52 N), but N drops by 30 N, so friction falls from 29.4 to 20.4 N.'],
+['Launch at 10 m/s with no force. How far does it slide before stopping?',{v0:10,P:0,al:0,m:10,th:0,us:.4,uk:.3},'a = −μk g = −2.94 m/s², so s = v₀²/(2μk g) = 100 / 5.89 ≈ 17.0 m. The mass does not matter.']],
+pred:['Velocity v at the end of the run (t = T)','m/s',()=>lastF().r.v]},
+pulley:{idea:'Treat A and B as one system joined by the cord: m_B g − f = (m_A + m_B) a. Then look at B alone: m_B g − T = m_B a, so the tension is less than m_B g whenever B accelerates downward.',
+tries:[['m_A = 5 kg, m_B = 2 kg, μs = 0.5. Will it move?',{mA:5,mB:2,us:.5,uk:.4,v0:0},'No. m_B g = 19.6 N is less than μs m_A g = 24.5 N, so friction holds it and T = m_B g = 19.6 N.'],
+['Make the table frictionless. Find a and T.',{mA:5,mB:2,us:0,uk:0,v0:0},'a = m_B g/(m_A + m_B) = 19.62/7 = 2.80 m/s². T = m_A a = 14.0 N, less than m_B g = 19.6 N.'],
+['Make m_B = m_A = 5 kg (μk = 0.2). Is T still less than m_B g?',{mA:5,mB:5,us:.3,uk:.2,v0:0},'Yes. a = (49.05 − 9.81)/10 = 3.92 m/s², T = m_B (g − a) = 29.4 N, well below 49.05 N.']],
+pred:['Acceleration a of the blocks at t = 0.5 s','m/s²',()=>{const t0=S.tc;seek(.5);const v=S.fr[S.i].r.a;seek(t0);return v}]},
+proj:{idea:'Split the acceleration into a tangential part aₜ (changes the speed) and a normal part aₙ = v²/ρ (changes the direction). Without drag the only acceleration is g, so at the top aₜ = 0 and aₙ = g.',
+tries:[['Which launch angle gives the longest range? Try 30°, 45° and 60°.',{v0:20,th:45,g:9.81,cd:0},'45° without drag. 30° and 60° give the same range, since R = v₀² sin 2θ / g.'],
+['What is the radius of curvature at the top of the path?',{v0:20,th:55,g:9.81,cd:0},'At the top v = vₓ = 20 cos 55° = 11.5 m/s and aₙ = g, so ρ = v²/g ≈ 13.4 m. Watch the dashed circle.'],
+['Turn on air drag. What happens to the range and to the shape of the path?',{v0:20,th:45,g:9.81,cd:.3},'The range drops and the path is no longer symmetric: it comes down more steeply. With drag, the best angle is below 45°.']],
+pred:['Maximum height H','m',()=>S.st.y.mx]},
+polar:{idea:'In polar coordinates a_r = r̈ − r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇. The 2ṙθ̇ term (Coriolis) appears whenever the collar slides along a spinning arm, even at constant spin.',
+tries:[['Spin only (ṙ = 0). What are a_r and a_θ?',{w0:2,al:0,r0:1.5,rd0:0,rdd:0},'a_r = −r θ̇² = −6 m/s² (toward O) and a_θ = 0. This is uniform circular motion.'],
+['Now slide outward at ṙ = 0.5 m/s. What is a_θ?',{w0:2,al:0,r0:1.5,rd0:.5,rdd:0},'a_θ = 2 ṙ θ̇ = 2 m/s², even though θ̈ = 0. That is the Coriolis term.'],
+['Set θ̇ = 0. What does the path look like?',{w0:0,al:0,r0:1,rd0:.5,rdd:0},'A straight line along the arm. With no rotation every θ̇ term vanishes, so a_r = r̈ and a_θ = 0.']],
+pred:['a_θ at t = 0','m/s²',()=>S.fr[0].r.at]},
+spring:{idea:'m ẍ + c ẋ + k x = 0. The natural frequency is ωn = √(k/m), and the damping ratio is ζ = c / (2√(km)). Energy moves back and forth between kinetic T and spring V; damping removes it.',
+tries:[['Undamped, m = 2 kg, k = 50 N/m. What is the period?',{x0:.8,v0:0,m:2,k:50,c:0},'τ = 2π √(m/k) = 2π √(0.04) ≈ 1.26 s. Check it on the displacement plot.'],
+['Make the mass 4 times larger. What happens to the period and to the amplitude?',{x0:.8,v0:0,m:8,k:50,c:0},'The period doubles to about 2.51 s, because τ ∝ √m. The amplitude stays 0.8 m.'],
+['Set c = 2√(km) = 20 N·s/m (critical). Does it still oscillate?',{x0:.8,v0:0,m:2,k:50,c:20},'No. It returns to x = 0 as fast as possible without overshooting.']],
+pred:['Maximum speed during the run','m/s',()=>absMax('v')]},
+col:{idea:'During the impact the momentum of the pair is conserved: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂. The coefficient of restitution e = (v₂ − v₁)/(u₁ − u₂) sets how much kinetic energy survives.',
+tries:[['Equal masses, e = 1. What are v₁ and v₂ after the impact?',{m1:2,m2:2,u1:5,u2:0,e:1},'v₁ = 0 and v₂ = 5 m/s: the carts swap velocities and no energy is lost.'],
+['m₁ = 3 kg at 4 m/s meets m₂ = 1 kg at −2 m/s with e = 0. Find the common velocity and the KE lost.',{m1:3,m2:1,u1:4,u2:-2,e:0},'v = (12 − 2)/4 = 2.5 m/s. KE goes from 26 J to 12.5 J, so 13.5 J (52 %) is lost.'],
+['A 1 kg cart hits a resting 8 kg cart elastically. Which way does the light cart go afterwards?',{m1:1,m2:8,u1:6,u2:0,e:1},'It bounces back: v₁ = −4.67 m/s, and the heavy cart moves off at v₂ = 1.33 m/s.']],
+pred:['Velocity of cart 2 after the impact, v₂','m/s',()=>lastF().r.v2]},
+pend:{idea:'For a rod swinging about a fixed pin O: ΣM_O = I_O α with I_O = mL²/3. Gravity acts at G (L/2 from O), so α = −(3g / 2L) sin θ. The pin reaction supplies the force that keeps G on its circle.',
+tries:[['Release the rod from horizontal (β = 90°). What is α at release?',{b:90,w0:0,L:1.5,m:2,cf:0},'α = 3g/(2L) = 3 × 9.81 / 3 = 9.81 rad/s². Mass does not matter.'],
+['Make the rod 6 m long and swing it gently (β = 20°). How does the period change from L = 1.5 m?',{b:20,w0:0,L:6,m:2,cf:0},'Small-swing period 2π √(2L/3g) goes from 2.01 s to about 4.01 s: four times the length, twice the period.'],
+['From the bottom with ω₀ = 6 rad/s (L = 1.5 m). Does it go over the top?',{b:0,w0:6,L:1.5,m:2,cf:0},'No. Going over needs ½ I_O ω₀² > m g L, so ω₀ > √(6g/L) = 6.26 rad/s. Try 6.5 rad/s.']],
+pred:['Largest |ω| during the run','rad/s',()=>absMax('w')]},
+fourbar:{idea:'Arm AB is turned by the motor at A, so B moves on a circle about A. C is pinned to arm CD, so it moves on a circle about the fixed pin D. Use B as the reference point: v_C = v_B + ω_BC × r_C/B and a_C = a_B + α_BC × r_C/B − ω_BC² r_C/B. Splitting each vector into x and y gives two equations for the two unknowns.',
+tries:[['Show v_C using B as reference. Which way does v_C/B point, and how big is it?',{wAB:3,vrel:1,arel:0},'Perpendicular to BC. Relative to B, C can only rotate about B, so v_C/B = ω_BC × r_C/B with size ω_BC·L3. Added to v_B (dashed), it closes the triangle to v_C.'],
+['At t = 0, why must v_C be horizontal?',{wAB:3,vrel:1,arel:0},'C rotates about the fixed pin D, and CD is vertical at this instant. So v_C ⟂ CD is horizontal. That fixes the direction of the unknown v_C.'],
+['Show a_C using B as reference. Which parts make up a_C?',{wAB:3,vrel:0,arel:1},'a_C = a_B (dashed green, here only ω_AB² L1 toward A) + α_BC × r_C/B (purple, ⟂ BC) − ω_BC² r_C/B (orange, from C toward B). The three add tip to tail to give a_C.']],
+pred:['Speed of C at t = 0','m/s',()=>S.fr[0].r.vC]},
+wheel:{idea:'v_P = v_G + ω × r_P/G. When the wheel rolls without slipping, the contact point is the instantaneous centre (IC): every point moves as if rotating about it, with |v_P| = ω × (distance from IC).',
+tries:[['Rolling without slip. How fast is the top of the wheel moving?',{vG:1.5,R:.6,ns:1,w:2.5},'2 v_G = 3 m/s. The top is twice as far from the IC as the centre.'],
+['Slide on ice with no spin (ω = 0). Where is the IC?',{vG:1.5,R:.6,ns:0,w:0},'At infinity. Every point moves at 1.5 m/s: pure translation.'],
+['Spin in place (v_G = 0). Where is the IC now?',{vG:0,R:.6,ns:0,w:2.5},'At the centre G. Every rim point moves at ωR = 1.5 m/s.']],
+pred:['Maximum speed of the rim point','m/s',()=>S.st.ms.mx]},
+crank:{idea:'The crank OA turns at constant ω. Rod AB is in general plane motion: v_B = v_A + ω_AB × r_B/A. Its IC is where line OA meets the vertical line through B.',
+tries:[['Start at θ = 0° (dead centre). What is v_B?',{w:3,r:.3,l:.9,th0:0},'v_B = 0. At this instant A moves straight up, so the piston stops and reverses.'],
+['Start at θ = 90°. Compare v_B with v_A = rω = 0.9 m/s.',{w:3,r:.3,l:.9,th0:90},'|v_B| = |v_A| = 0.9 m/s and ω_AB = 0: the rod translates for an instant (its IC is at infinity).'],
+['Make the rod 10 times the crank (l = 3 m). What does x_B look like?',{w:3,r:.3,l:3,th0:30},'Almost a pure sine wave: the piston moves in nearly simple harmonic motion.']],
+pred:['Maximum piston speed |v_B|','m/s',()=>absMax('vB')]},
+ladder:{idea:'Both ends slide on smooth surfaces, so only gravity does work: ω² = 3g (sin θ₀ − sin θ)/L. The IC is the corner of the rectangle through A and B. The top end leaves the wall when sin θ = ⅔ sin θ₀.',
+tries:[['θ₀ = 70°. At what angle does end B leave the wall?',{L:3,th0:70},'sin θ = ⅔ sin 70° = 0.626, so θ ≈ 38.8°.'],
+['Start nearly upright (θ₀ = 89°). What is the separation angle?',{L:3,th0:89},'sin θ = ⅔ × 0.9998, so θ ≈ 41.8°.'],
+['Make the rod 3 times longer (L = 9 m). Same angle? Same time?',{L:9,th0:70},'Same angle (38.8°, it depends only on θ₀), but it takes about 1.7 times as long, because time grows with √L.']],
+pred:['Angle θ when B leaves the wall','°',()=>lastF().r.th]},
+race:{idea:'For a body rolling without slip down an incline, a = g sin θ / (1 + k), where I = k m R². Mass and radius cancel. The less mass near the rim (smaller k), the faster it rolls.',
+tries:[['Which body wins and which comes last?',{th:20,us:.3},'The frictionless sliding block wins (k = 0), then the sphere (k = 0.4), the cylinder (0.5), and the hoop (1) is last.'],
+['Steep incline (60°) with μs = 0.2. Which bodies slip?',{th:60,us:.2},'All three round bodies slip: each needs μs ≥ k tan θ/(1 + k), and the smallest of these is 0.49 for the sphere.'],
+['Remove friction completely. Does the order change?',{th:20,us:0},'Nothing can roll, so everything slides with a = g sin θ and all four arrive together.']],
+pred:['Time for the solid cylinder to reach the finish','s',()=>S.st.s1.tx]}};
+
+const PR={state:'open'};
+function renderLearn(){const L=LEARN[S.id],m=M[S.id];if(!L){$('#learn-pane').innerHTML='';return}
+$('#learn-pane').innerHTML=`<section class="sec" data-hid="idea"><h3><span data-uil="idea">Big idea</span></h3><div class="idea" data-ed="t:${S.id}:idea">${esc(L.idea)}</div></section>
+<section class="sec" data-hid="pred"><h3><span data-uil="pred">Predict, then run</span></h3><div class="pred"><p style="margin:0 0 8px"><b data-ed="t:${S.id}:pred">${esc(L.pred[0])}</b> for the current inputs?</p>
+<ol class="steps"><li>Type your guess and press Lock in (plots and numbers hide).</li><li>Press Run and watch.</li><li>Press Check.</li></ol>
+<div class="row" style="margin-top:8px"><input type="number" id="pv" step="any" aria-label="Your prediction"><span>${esc(L.pred[1])}</span><button class="ib" id="plock">Lock in</button><button class="ib" id="pcheck">Check</button></div><div id="pfb"></div></div></section>
+<section class="sec" data-hid="try"><h3><span data-uil="try">Try this</span></h3>${L.tries.map(([q,,a],i)=>`<div class="try"><p><span class="n0">${i+1}</span><span data-ed="q:${S.id}:${i}">${esc(q)}</span></p><div class="row"><button class="ib" data-try="${i}">Set it up</button><button class="ib" data-ans="${i}">Show answer</button></div><p class="ans" id="ans${i}" hidden data-ed="a:${S.id}:${i}">${esc(a)}</p></div>`).join('')}</section>`;
+$('#plock').onclick=()=>{const v=parseFloat($('#pv').value);if(!isFinite(v)){$('#pfb').innerHTML='<p class="fb info">Type a number first.</p>';return}setBlind(true);seek(0);S.play=false;sync();$('#pfb').innerHTML='<p class="fb info">Locked in: '+esc(fs(v)+' '+L.pred[1])+'. Now press Run.</p>'};
+$('#pcheck').onclick=()=>{const v=parseFloat($('#pv').value),a=L.pred[2]();if(!isFinite(v)){$('#pfb').innerHTML='<p class="fb info">Type a number first.</p>';return}setBlind(false);const err=Math.abs(v-a)/Math.max(Math.abs(a),1e-9),good=err<=.05||Math.abs(v-a)<.01;
+$('#pfb').innerHTML=`<p class="fb ${good?'good':'bad'}">${good?'Well done! ':'Not quite. '}The run gives <b class="mono">${esc(fs(a))} ${esc(L.pred[1])}</b>; you said ${esc(fs(v))} (${err<1e3?(err*100).toFixed(1)+' % off':'far off'}). ${good?'Change an input and try again.':'Open Results and Relations used to see why.'}</p>`};
+$('#learn-pane').querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{Object.assign(PV[S.id],L.tries[+b.dataset.try][1]);setBlind(false);syncCtls();full();toast('Set up. Press Run to watch.')});
+$('#learn-pane').querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{const p=$('#ans'+b.dataset.ans);p.hidden=!p.hidden;b.textContent=p.hidden?'Show answer':'Hide answer'});if(typeof applyUI==='function'&&window.__uiReady)applyUI();decorate()}
+function setBlind(on){document.body.classList.toggle('blind',on)}
+function showPane(which){const l=which==='learn';$('#tb-res').setAttribute('aria-selected',!l);$('#tb-learn').setAttribute('aria-selected',l);$('#res-pane').hidden=l;$('#learn-pane').hidden=!l}
+$('#tb-res').addEventListener('click',()=>showPane('res'));$('#tb-learn').addEventListener('click',()=>showPane('learn'));
+
+/* pin a run */
+function setPin(on){S.ghost=on?{id:S.id,fr:S.fr.filter((f,i)=>i%2===0||i===S.fr.length-1).map(f=>({t:f.t,r:f.r}))}:null;$('#pin').setAttribute('aria-pressed',!!on);$('#pin').textContent=on?'Clear pin':'Pin run';renderKey();if(on)toast('Run pinned. Change an input to compare.')}
+$('#pin').addEventListener('click',()=>setPin(!(S.ghost&&S.ghost.id===S.id)));
+function renderKey(){const m=M[S.id];$('#key').innerHTML=m.key.map(([c,n])=>`<span><i style="background:var(--${c})"></i>${esc(n)}</span>`).join('')+(S.ghost&&S.ghost.id===S.id?'<span><i class="gh"></i>pinned run</span>':'')}
+
+/* guided tour */
+const TOUR=[['#modec','Choose a mode','Particle shows only particle kinematics and kinetics; Rigid body shows only plane motion of rigid bodies.'],
+['#chap','Pick a topic','The chapters follow the course: particle kinematics, particle kinetics and rigid bodies. Each tab is a separate sandbox.'],
+['#ex','Load an example','Each topic has ready-made set-ups, such as "Sliding to a stop" or "Critical damping".'],
+['.left','Change the inputs','Type a value or drag the slider. Limits are wide, so try extreme cases too.'],
+['.sbox','Watch the model','Red arrows are forces, blue are velocities, green are accelerations. Drag the dashed circles to change values directly.'],
+['#chap','Rigid bodies','Swinging rod, Four-bar linkage, Rolling wheel, Slider–crank, Sliding rod and Rolling race cover plane motion of rigid bodies. Velocity & acceleration and Projectile can be zoomed with the + and − buttons or the mouse wheel.'],
+['.pbox','Read the time plots','Every quantity over the whole run. Click anywhere on a plot to jump to that moment.'],
+['.tl','Control time','Nothing moves until you press Run. Step 0.05 s back or forward, drag the slider, or slow down to 0.1×.'],
+['#pin','Compare two runs','Pin the current run, change one input, and the old run stays on the plots as a dashed line.'],
+['#tb-res','Check the results','Checks explain what is happening (does it slip? is it underdamped?), with key values, peaks and the equations used.'],
+['#teachb','Teacher mode','For the teacher: set values, limits and which inputs students see, then share the set-up as a link or a code.'],
+['#tb-learn','Learn by doing','The big idea of each topic, three short experiments with answers, and a Predict card: guess first, run, then check.']];
+let TI=0;
+function tourShow(){const [sel,h,t]=TOUR[TI],el=$(sel);if(sel==='#tb-learn'||sel==='#tb-res'){$('#app').classList.remove('nor');showPane(sel==='#tb-learn'?'learn':'res')}
+el.scrollIntoView({block:'nearest',inline:'nearest'});const r=el.getBoundingClientRect(),pad=6,sp=$('#spot');Object.assign(sp.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+2*pad+'px',height:r.height+2*pad+'px'});
+$('#tt').textContent=h;$('#tx').textContent=t;$('#tc').textContent=(TI+1)+' / '+TOUR.length;$('#tback').disabled=TI===0;$('#tnext').textContent=TI===TOUR.length-1?'Finish':'Next';
+const p=$('#pop'),pw=p.offsetWidth,ph=p.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+if(r.bottom+ph+16<vh){y=r.bottom+14;x=r.left}else if(r.top-ph-16>0){y=r.top-ph-14;x=r.left}else if(r.right+pw+16<vw){x=r.right+14;y=r.top}else if(r.left-pw-16>0){x=r.left-pw-14;y=r.top}else{x=(vw-pw)/2;y=(vh-ph)/2}
+p.style.left=clamp(x,12,vw-pw-12)+'px';p.style.top=clamp(y,12,vh-ph-12)+'px';$('#tnext').focus()}
+function tour(on){$('#tour').classList.toggle('on',on);if(on){TI=0;$('#help').classList.remove('on');tourShow()}else{try{localStorage.setItem('motionstudio-toured','1')}catch(e){}}}
+$('#tourb').addEventListener('click',()=>tour(true));$('#htour').addEventListener('click',()=>tour(true));
+$('#tskip').addEventListener('click',()=>tour(false));
+$('#tnext').addEventListener('click',()=>{if(TI<TOUR.length-1){TI++;tourShow()}else tour(false)});
+$('#tback').addEventListener('click',()=>{if(TI>0){TI--;tourShow()}});
+addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourShow()});
+
+
+function setZoom(z){S.zoom=clamp(z,1,20);$('#zv').textContent=(S.zoom<10?S.zoom.toFixed(1):Math.round(S.zoom))+'×';$('#zv').textContent=$('#zv').textContent.replace('.0×','×')}
+$('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;setZoom(z==='fit'?1:z==='in'?S.zoom*1.5:S.zoom/1.5)});
+
+/* ================= teacher mode ================= */
+const OV={};try{Object.assign(OV,JSON.parse(localStorage.getItem('motionstudio-teach')||'{}'))}catch(e){}
+const effParams=(id,all)=>{const o=OV[id]||{},lim=o.lim||{},hide=o.hide||[];return M[id].params.map(p=>{const q=p.slice();if(lim[p[0]]){q[2]=lim[p[0]][0];q[3]=lim[p[0]][1]}return q}).filter(p=>all||!hide.includes(p[0]))};
+const saveOV=()=>{try{localStorage.setItem('motionstudio-teach',JSON.stringify(OV))}catch(e){}};
+/* original texts, so the teacher can always go back */
+const DEF={};for(const id in M){const L=LEARN[id];DEF[id]={tab:M[id].tab,name:M[id].name,hint:M[id].hint,labels:M[id].params.map(p=>p[1]),idea:L?L.idea:'',tries:L?L.tries.map(t=>[t[0],t[2]]):[],pred:L?L.pred[0]:''}}
+const FONTS=['Plus Jakarta Sans','Manrope','Outfit','DM Sans','Inter','Open Sans','Roboto','Atkinson Hyperlegible'];
+const DEFUI={typeface:'Plus Jakarta Sans',title:'Motion Studio',sub:'MES 351 Engineering Dynamics',accent:'#2563eb',learn:1,tour:1,vals:1,peaks:1,eqs:1,big:0};
+function applyText(id){const d=DEF[id],t=(OV[id]&&OV[id].txt)||{},m=M[id],L=LEARN[id];m.tab=t.tab||d.tab;m.name=t.name||d.name;m.hint=t.hint!=null?t.hint:d.hint;m.params.forEach((p,i)=>{p[1]=(t.labels&&t.labels[p[0]])||d.labels[i]});
+if(L){L.idea=t.idea||d.idea;L.tries.forEach((tr,i)=>{tr[0]=(t.tries&&t.tries[i]&&t.tries[i][0])||d.tries[i][0];tr[2]=(t.tries&&t.tries[i]&&t.tries[i][1])||d.tries[i][1]});L.pred[0]=t.pred||d.pred}}
+function applyUI(){const u={...DEFUI,...(OV._ui||{})},r=document.documentElement.style;$('.brand b').textContent=u.title;$('.brand small').textContent=u.sub;document.title=u.title+(u.sub?' · '+u.sub:'');
+r.setProperty('--ac',u.accent);r.setProperty('--ac2',`color-mix(in srgb, ${u.accent} 82%, black)`);r.setProperty('--acs',`color-mix(in srgb, ${u.accent} 10%, white)`);
+$('#tb-learn').classList.toggle('dh',!u.learn);if(!u.learn&&!document.body.classList.contains('design'))showPane('res');$('#tourb').classList.toggle('dh',!u.tour);
+[['vals','#vals'],['peaks','#peaks'],['eqs','#eqs']].forEach(([k,s])=>{$(s).closest('.sec').classList.toggle('dh',!u[k])});
+document.querySelectorAll('[data-hid]').forEach(el=>{const k=el.dataset.hid;if(!['learn','tour','vals','peaks','eqs'].includes(k))el.classList.toggle('dh',(u.hid||[]).includes(k))});
+document.querySelectorAll('[data-uil]').forEach(el=>{if(UILAB[el.dataset.uil]===undefined)UILAB[el.dataset.uil]=el.textContent;if(!el.isContentEditable)el.textContent=(u.lab&&u.lab[el.dataset.uil])||UILAB[el.dataset.uil]||el.textContent});document.body.style.fontSize=u.big?'17px':'';const f=FONTS.includes(u.typeface)?u.typeface:DEFUI.typeface;r.setProperty('--ui',`"${f}"`);FONT=`"${f}",sans-serif`;if($('#dfont'))$('#dfont').value=f}
+function curMode(){return ((OV._ui||{}).mode)||'all'}
+function buildChap(){const md=curMode();document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===md));$('#chap').innerHTML=CHAP.filter((c,i)=>md==='all'||(md==='particle'?i<2:i===2)).map(([g,l])=>`<div class="grp"><span>${esc(g)}</span><div>${l.filter(id=>M[id]).map(id=>`<button class="tab" data-id="${id}" aria-current="${id===S.id}"><span data-ed="t:${id}:tab">${esc(M[id].tab)}</span></button>`).join('')}</div></div>`).join('')}
+function showNote(){const t=(OV[S.id]&&OV[S.id].txt)||{},n=$('#tnote'),d=document.body.classList.contains('design');n.hidden=!t.note;n.classList.toggle('ph',!t.note&&d);n.textContent=t.note||(d?'Tap here to add a note or question for students':'')}
+for(const id in OV){if(M[id]){if(OV[id].P)Object.assign(PV[id],OV[id].P);applyText(id)}}
+buildChap();
+let TSEC='val';
+function teachOpen(){const id=S.id,m=M[id],P=PV[id],o=OV[id]||{},lim=o.lim||{},hide=o.hide||[],d=DEF[id],t=o.txt||{},u={...DEFUI,...(OV._ui||{})},L=LEARN[id];
+const num=(k,v,st,cls)=>`<input type="number" class="mono ${cls||''}" data-t="${k}" step="${st}" value="${v}">`,txt=(k,v,ph,area)=>area?`<textarea data-t="${k}" rows="3" placeholder="${esc(ph)}">${esc(v||'')}</textarea>`:`<input type="text" data-t="${k}" value="${esc(v||'')}" placeholder="${esc(ph)}">`,chk=(k,v)=>`<input type="checkbox" data-t="${k}" ${v?'checked':''}>`;
+let h=`<h3 style="margin:0 0 4px">Teacher mode</h3><p class="hint">Topic: <b>${esc(m.tab)}</b>. Changes are kept in this browser. Press Apply, then share the set-up as a link or a code.</p>
+<div class="seg" id="tseg" style="margin:8px 0 10px;width:max-content"><button data-s="val" aria-pressed="${TSEC==='val'}">Values</button><button data-s="txt" aria-pressed="${TSEC==='txt'}">Text</button><button data-s="look" aria-pressed="${TSEC==='look'}">Look</button><button data-s="share" aria-pressed="${TSEC==='share'}">Share</button></div>`;
+/* values */
+h+=`<div class="tsec" data-sec="val" ${TSEC==='val'?'':'hidden'}><div class="tscroll"><table class="tt"><tr><th>Input</th><th>Value</th><th>Min</th><th>Max</th><th>Show</th></tr>`;
+for(const p of m.params){const [k,l,mn,mx,st,,u2]=p,Lm=lim[k]||[mn,mx];h+=`<tr><td>${esc(l)} <span class="hint">${u2==='bool'?'':esc(u2)}</span></td><td>${u2==='bool'?chk('v:'+k,P[k]):num('v:'+k,P[k],st)}</td><td>${u2==='bool'?'':num('mn:'+k,Lm[0],st,'sm')}</td><td>${u2==='bool'?'':num('mx:'+k,Lm[1],st,'sm')}</td><td>${chk('sh:'+k,!hide.includes(k))}</td></tr>`}
+h+=`<tr><td>Duration <span class="hint">s</span></td><td>${num('v:T',P.T,.5)}</td><td></td><td></td><td></td></tr>`;
+for(const [k,l,mn,mx,st,u2] of m.extra||[])h+=`<tr class="ex"><td>${esc(l)} <span class="hint">${u2==='bool'?'fixed':esc(u2)+', fixed'}</span></td><td>${u2==='bool'?chk('v:'+k,P[k]):num('v:'+k,P[k],st)}</td><td colspan="3" class="hint">${u2==='bool'?'':'range '+mn+' to '+mx}</td></tr>`;
+h+=`</table></div></div>`;
+/* text */
+h+=`<div class="tsec tform" data-sec="txt" ${TSEC==='txt'?'':'hidden'}><p class="hint">Leave a box empty to use the original text (shown in grey).</p>
+<label>Tab name ${txt('x:tab',t.tab,d.tab)}</label><label>Title ${txt('x:name',t.name,d.name)}</label><label>Hint under the title ${txt('x:hint',t.hint,d.hint,1)}</label>
+<label>Note to students <span class="hint">(shown in a yellow box above the inputs, e.g. the question to answer)</span>${txt('x:note',t.note,'e.g. Find v_C and a_C at t = 0. Check your answer with Results.',1)}</label>
+<h4>Input labels</h4>${m.params.map((p,i)=>`<label>${esc(d.labels[i])} ${txt('xl:'+p[0],t.labels&&t.labels[p[0]],d.labels[i])}</label>`).join('')}
+${L?`<h4>Learn tab</h4><label>Big idea ${txt('x:idea',t.idea,d.idea,1)}</label><label>Predict question ${txt('x:pred',t.pred,d.pred)}</label>${d.tries.map((tr,i)=>`<label>Try ${i+1}: question ${txt('xq:'+i,t.tries&&t.tries[i]&&t.tries[i][0],tr[0],1)}</label><label>Try ${i+1}: answer ${txt('xa:'+i,t.tries&&t.tries[i]&&t.tries[i][1],tr[1],1)}</label>`).join('')}`:''}</div>`;
+/* look */
+h+=`<div class="tsec tform" data-sec="look" ${TSEC==='look'?'':'hidden'}><p class="hint">These apply to the whole app, not only this topic.</p>
+<label>App name ${txt('u:title',u.title,DEFUI.title)}</label><label>Subtitle ${txt('u:sub',u.sub,DEFUI.sub)}</label>
+<label class="chk2">Main colour <input type="color" data-t="u:accent" value="${esc(u.accent)}"> <button class="ib" type="button" id="t-col0">Default blue</button></label>
+<label>Font <select data-t="u:font" class="sel" style="display:block;margin-top:3px">${FONTS.map(f=>`<option ${(u.typeface||DEFUI.typeface)===f?'selected':''}>${f}</option>`).join('')}</select></label><label>Start in mode <select data-t="u:mode" class="sel" style="display:block;margin-top:3px"><option value="all" ${(u.mode||'all')==='all'?'selected':''}>All topics</option><option value="particle" ${u.mode==='particle'?'selected':''}>Particle</option><option value="rigid" ${u.mode==='rigid'?'selected':''}>Rigid body</option></select></label><label class="chk">${chk('u:big',u.big)} Larger text</label><label class="chk">${chk('u:learn',u.learn)} Show the Learn tab</label><label class="chk">${chk('u:tour',u.tour)} Show the Tour button</label>
+<label class="chk">${chk('u:vals',u.vals)} Show Key values</label><label class="chk">${chk('u:peaks',u.peaks)} Show Peaks over the run</label><label class="chk">${chk('u:eqs',u.eqs)} Show Relations used</label></div>`;
+/* share */
+h+=`<div class="tsec" data-sec="share" ${TSEC==='share'?'':'hidden'}><p class="hint">Press Apply first. The code carries this topic’s values, limits, hidden inputs and texts, plus the Look settings. Students paste it under Help → Load a set-up code. The link does the same if it keeps the part after # where you post it.</p>
+<div class="trow"><input id="t-link" class="mono" readonly><button class="ib" id="t-cl">Copy link</button></div><div class="trow"><input id="t-code" class="mono" readonly><button class="ib" id="t-cc">Copy code</button></div></div>`;
+h+=`<div class="trow" style="margin-top:14px"><button class="ib" id="t-apply" aria-pressed="true">Apply</button><button class="ib" id="t-reset">Reset this topic</button><button class="ib" id="t-resetui">Reset look</button><span class="sp"></span><button class="ib" id="t-close">Close</button></div>`;
+$('#teachc').innerHTML=h;refreshShare();$('#teach').classList.add('on');
+$('#tseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;TSEC=b.dataset.s;$('#teachc').querySelectorAll('#tseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#teachc').querySelectorAll('.tsec').forEach(s=>s.hidden=s.dataset.sec!==TSEC)};
+$('#t-col0').onclick=()=>{$('#teachc').querySelector('[data-t="u:accent"]').value=DEFUI.accent};
+$('#t-close').onclick=()=>$('#teach').classList.remove('on');
+$('#t-reset').onclick=()=>{delete OV[id];saveOV();for(const [k,,,,,v] of m.params)PV[id][k]=v;PV[id].T=m.T;if(m.extraDef)Object.assign(PV[id],m.extraDef);applyText(id);buildChap();select(id);teachOpen();toast('Topic reset to the defaults')};
+$('#t-resetui').onclick=()=>{delete OV._ui;saveOV();applyUI();teachOpen();toast('Look reset')};
+$('#t-apply').onclick=()=>{const q=s=>$('#teachc').querySelector(`[data-t="${s}"]`),V=s=>q(s).value.trim(),o={lim:{},hide:[],P:{},txt:{labels:{},tries:[]}};
+for(const [k,l,mn,mx,st,,u2] of m.params){if(u2==='bool'){o.P[k]=q('v:'+k).checked?1:0}else{let a=parseFloat(q('mn:'+k).value),b=parseFloat(q('mx:'+k).value);if(!isFinite(a))a=mn;if(!isFinite(b))b=mx;if(a>b)[a,b]=[b,a];if(a!==mn||b!==mx)o.lim[k]=[a,b];let v=parseFloat(q('v:'+k).value);if(!isFinite(v))v=PV[id][k];o.P[k]=clamp(v,a,b)}if(!q('sh:'+k).checked)o.hide.push(k)}
+let T=parseFloat(q('v:T').value);o.P.T=clamp(isFinite(T)?T:PV[id].T,.5,60);
+for(const [k,l,mn,mx,st,u2] of m.extra||[]){if(u2==='bool')o.P[k]=q('v:'+k).checked?1:0;else{const v=parseFloat(q('v:'+k).value);o.P[k]=clamp(isFinite(v)?v:PV[id][k],mn,mx)}}
+for(const k of ['tab','name','hint','note','idea','pred']){const e=q('x:'+k);if(e&&e.value.trim())o.txt[k]=e.value.trim()}
+for(const p of m.params){const v=V('xl:'+p[0]);if(v)o.txt.labels[p[0]]=v}
+d.tries.forEach((tr,i)=>{const a=q('xq:'+i),b=q('xa:'+i);o.txt.tries[i]=[a&&a.value.trim()||'',b&&b.value.trim()||'']});
+OV[id]=o;OV._ui={...(OV._ui||{}),typeface:q('u:font').value,mode:q('u:mode').value,title:V('u:title')||DEFUI.title,sub:V('u:sub'),accent:q('u:accent').value,big:q('u:big').checked?1:0,learn:q('u:learn').checked?1:0,tour:q('u:tour').checked?1:0,vals:q('u:vals').checked?1:0,peaks:q('u:peaks').checked?1:0,eqs:q('u:eqs').checked?1:0};
+saveOV();Object.assign(PV[id],o.P);applyText(id);applyUI();buildChap();select(id);refreshShare();toast('Applied')};
+const cp=(el,msg)=>{el.select();try{navigator.clipboard.writeText(el.value).then(()=>toast(msg),()=>{document.execCommand('copy');toast(msg)})}catch(e){try{document.execCommand('copy');toast(msg)}catch(_){toast('Select the text and copy it')}}};
+$('#t-cl').onclick=()=>cp($('#t-link'),'Link copied');$('#t-cc').onclick=()=>cp($('#t-code'),'Code copied')}
+function cfgCode(id){const o=OV[id]||{};const cfg={id,P:{...PV[id]},lim:o.lim||{},hide:o.hide||[],txt:o.txt||{},ui:OV._ui||null};return btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))).replace(/=+$/,'')}
+function refreshShare(){const c=cfgCode(S.id);if($('#t-code'))$('#t-code').value=c;if($('#t-link'))$('#t-link').value=(window.top!==window?'https://claude.ai/artifact/Vxt6VQCEE975b2hz3icvmo':location.href.split('#')[0])+'#'+S.id+'&s='+c}
+function applyCode(code,fromLink){try{const cfg=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!M[cfg.id])throw 0;OV[cfg.id]={lim:cfg.lim||{},hide:cfg.hide||[],P:cfg.P||{},txt:cfg.txt||{}};if(cfg.ui)OV._ui=cfg.ui;saveOV();Object.assign(PV[cfg.id],cfg.P||{});applyText(cfg.id);applyUI();buildChap();
+if(S.id===cfg.id)select(cfg.id);else location.hash=cfg.id;$('#tchip').hidden=false;toast(fromLink?'Opened your teacher’s set-up':'Set-up loaded');return true}catch(e){toast('That code is not valid');return false}}
+function route(){const h=location.hash.slice(1),i=h.indexOf('&s=');if(i>=0){const id=h.slice(0,i),code=h.slice(i+3);if(M[id]){S.id=id;select(id);applyCode(code,true);history.replaceState(null,'','#'+id)}return}select(h)}
+$('#teachb').addEventListener('click',teachOpen);$('#teach').addEventListener('click',e=>{if(e.target.id==='teach')$('#teach').classList.remove('on')});
+$('#hload').addEventListener('click',()=>{if(applyCode($('#hcode').value))$('#help').classList.remove('on')});
+
+/* ================= design mode: tap to edit ================= */
+const UILAB={};document.querySelectorAll('[data-uil]').forEach(e=>UILAB[e.dataset.uil]=e.textContent);
+function setTxt(id,f,v,i){const o=OV[id]=OV[id]||{},t=o.txt=o.txt||{};v=(v||'').trim();
+if(f==='label'){t.labels=t.labels||{};const d=DEF[id].labels[M[id].params.findIndex(p=>p[0]===i)];if(!v||v===d)delete t.labels[i];else t.labels[i]=v}
+else if(f==='q'||f==='a'){t.tries=t.tries||[];const tr=t.tries[i]=t.tries[i]||['',''],d=DEF[id].tries[i][f==='q'?0:1];tr[f==='q'?0:1]=(!v||v===d)?'':v}
+else{const d=f==='note'?'':DEF[id][f];if(!v||v===d)delete t[f];else t[f]=v}
+saveOV();applyText(id)}
+function setUI(k,v){const u=OV._ui=OV._ui||{};if(k==='title'||k==='sub')u[k]=v.trim()||(k==='title'?DEFUI.title:'');else{u.lab=u.lab||{};if(!v.trim()||v.trim()===UILAB[k])delete u.lab[k];else u.lab[k]=v.trim()}saveOV();applyUI()}
+function decorate(){document.querySelectorAll('.eye').forEach(e=>e.remove());if(!document.body.classList.contains('design'))return;
+document.querySelectorAll('[data-hid],[data-hidk]').forEach(el=>{const b=document.createElement('button');b.className='eye';b.type='button';const hid=el.classList.contains('dh');b.textContent=hid?'Show':'Hide';b.title=hid?'Show this to students':'Hide this from students';el.appendChild(b)})}
+function design(on){document.body.classList.toggle('design',on);$('#dbar').hidden=!on;$('#designb').setAttribute('aria-pressed',on);$('#dcol').value=({...DEFUI,...(OV._ui||{})}).accent;if(on){S.play=false;sync()}showNote();decorate();if(on)toast('Design mode: tap any text to change it')}
+$('#designb').addEventListener('click',()=>design(!document.body.classList.contains('design')));$('#ddone').addEventListener('click',()=>design(false));
+$('#dfont').addEventListener('change',e=>{(OV._ui=OV._ui||{}).typeface=e.target.value;saveOV();applyUI()});
+$('#dcol').addEventListener('input',e=>{(OV._ui=OV._ui||{}).accent=e.target.value;saveOV();applyUI()});
+$('#dreset').addEventListener('click',()=>{const o=OV[S.id];if(o){delete o.txt;delete o.hide}saveOV();applyText(S.id);buildChap();select(S.id);toast('Texts of this topic reset')});
+document.addEventListener('click',e=>{if(!document.body.classList.contains('design'))return;
+const eye=e.target.closest('.eye');if(eye){e.preventDefault();e.stopPropagation();const el=eye.parentElement,u=OV._ui=OV._ui||{};
+if(el.dataset.hidk){const o=OV[S.id]=OV[S.id]||{},h=o.hide=o.hide||[],k=el.dataset.hidk,i=h.indexOf(k);if(i>=0)h.splice(i,1);else h.push(k);saveOV();renderCtls();decorate();return}
+const k=el.dataset.hid;if(['learn','tour','vals','peaks','eqs'].includes(k)){u[k]=({...DEFUI,...u})[k]?0:1}else{u.hid=u.hid||[];const i=u.hid.indexOf(k);if(i>=0)u.hid.splice(i,1);else u.hid.push(k)}saveOV();applyUI();decorate();return}
+const el=e.target.closest('[data-ed],[data-uil]');if(e.target.closest&&e.target.closest('#dbar,.editing'))return;if(!el){editAny(e);return}if(el.isContentEditable)return;e.preventDefault();e.stopPropagation();
+if(el.classList.contains('ph'))el.textContent='';el.querySelectorAll('.sx').forEach(x=>x.replaceWith(x.dataset.raw));el.contentEditable='true';el.classList.add('editing');el.focus();const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+const done=()=>{el.removeEventListener('blur',done);el.removeEventListener('keydown',key);el.contentEditable='false';el.classList.remove('editing');const v=el.innerText.replace(/\n+$/,'');
+if(el.dataset.uil){setUI(el.dataset.uil,v);return}const [kind,id,f,i]=el.dataset.ed.split(':');
+if(kind==='u')setUI(id,v);else if(kind==='t')setTxt(id,f,v);else if(kind==='l')setTxt(id,'label',v,f);else if(kind==='q'||kind==='a')setTxt(id,kind,v,+f);
+buildChap();const keepT=S.tc;renderCtls();renderLearn();$('#mtitle').textContent=M[S.id].name;$('#mhint').textContent=M[S.id].hint;showNote();seek(keepT);decorate();toast('Saved')};
+const key=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();el.blur()}else if(ev.key==='Escape'){el.blur()}};
+el.addEventListener('blur',done);el.addEventListener('keydown',key)},true);
+
+/* ================= design mode: any text on the page ================= */
+const ORIG=new WeakMap();let REPBUSY=false;
+const SKIPSEL='#designb,#ddone,#dfont,script,style,textarea,select,option,input,svg,canvas,#status,#reads,#play,.eye,#dbar,#teach,#toast,[contenteditable=true],.mono:not(th):not(label)';
+function applyRep(){const rep=(OV._ui&&OV._ui.rep)||{};REPBUSY=true;
+document.querySelectorAll('.sx').forEach(x=>{if(x.closest('[contenteditable=true]'))return;const k=x.dataset.k,want=rep[k]!=null?rep[k]:k;if(want===x.dataset.raw)return;if(hasSub(want)){x.dataset.raw=want;x.innerHTML=subHTML(want)}else{const t=document.createTextNode(want);ORIG.set(t,k);x.replaceWith(t)}});
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),todo=[];let n;
+while(n=w.nextNode()){const v=n.nodeValue,k=v.trim();if(!k)continue;const p=n.parentElement;if(!p||p.closest(SKIPSEL)||p.closest('.sx'))continue;let o=ORIG.get(n);const want=o!==undefined?(rep[o]!=null?rep[o]:o):null;
+if(o===undefined||k!==want){o=k;ORIG.set(n,o)}const nv=rep[o]!=null?rep[o]:o;if(nv!==k)n.nodeValue=v.replace(k,nv);if(hasSub(nv)&&!p.closest('option,select,textarea,input,title'))todo.push([n,o,nv])}
+for(const [n,o,nv] of todo){const sp=document.createElement('span');sp.className='sx';sp.dataset.k=o;sp.dataset.raw=nv;const v=n.nodeValue,i=v.indexOf(nv);sp.innerHTML=subHTML(nv);if(i>0)n.parentNode.insertBefore(document.createTextNode(v.slice(0,i)),n);if(i>=0&&i+nv.length<v.length)n.parentNode.insertBefore(document.createTextNode(v.slice(i+nv.length)),n.nextSibling);n.replaceWith(sp)}
+REPBUSY=false;mo.takeRecords()}
+let repPend=false;const mo=new MutationObserver(ms=>{if(REPBUSY||repPend)return;if(!ms.some(m=>{const t=m.target.nodeType===3?m.target.parentElement:m.target;return t&&!t.closest('#status,#reads,#play,#tval')}))return;repPend=true;requestAnimationFrame(()=>{repPend=false;applyRep()})});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+function editAny(e){let el=e.target;if(!el||el.nodeType!==1||el.closest(SKIPSEL)||el.closest('[data-ed],[data-uil]'))return false;
+let tn=null;const sx=el.closest('.sx');if(sx){tn=document.createTextNode(sx.dataset.raw);ORIG.set(tn,sx.dataset.k);sx.replaceWith(tn);el=tn.parentElement}for(let x=el;x&&x!==document.body&&!tn&&!sx;x=x.parentElement){if(x.closest(SKIPSEL))return false;for(const c of x.childNodes)if(c.nodeType===3&&c.nodeValue.trim()){tn=c;break}if(!tn&&x.children.length)break}
+if(!tn)return false;e.preventDefault();e.stopPropagation();const key=ORIG.get(tn)||tn.nodeValue.trim(),sp=document.createElement('span');sp.className='editing';sp.textContent=tn.nodeValue.trim();tn.replaceWith(sp);sp.contentEditable='true';sp.focus();
+const r=document.createRange();r.selectNodeContents(sp);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+const done=()=>{sp.removeEventListener('blur',done);sp.removeEventListener('keydown',key2);const v=sp.textContent.replace(/\s+/g,' ').trim(),u=OV._ui=OV._ui||{},rep=u.rep=u.rep||{};if(!v||v===key)delete rep[key];else rep[key]=v;saveOV();
+const t=document.createTextNode(v||key);ORIG.set(t,key);sp.replaceWith(t);applyRep();toast('Saved. The same text changes everywhere it appears.')};
+const key2=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();sp.blur()}else if(ev.key==='Escape'){sp.textContent=key;sp.blur()}};
+sp.addEventListener('blur',done);sp.addEventListener('keydown',key2);return true}
+
+function modeIds(){const md=curMode();return CHAP.filter((c,i)=>md==='all'||(md==='particle'?i<2:i===2)).flatMap(c=>c[1]).filter(id=>M[id])}
+$('#modes').addEventListener('click',e=>{if(document.body.classList.contains('design')&&e.target.closest('.eye'))return;const b=e.target.closest('button');if(!b)return;(OV._ui=OV._ui||{}).mode=b.dataset.m;saveOV();buildChap();const l=modeIds();if(!l.includes(S.id))location.hash=l[0];});
+function renderRes(){const m=M[S.id],P=PV[S.id],r=m.results(P);
+$('#checks').innerHTML=(r.checks.length?r.checks:[ck(null,'No checks for this set-up.')]).map(([ok,t])=>`<div class="ck"><span class="bd ${ok===true?'':ok===false?'w':'i'}">${ok===true?'OK':ok===false?'NOTE':'INFO'}</span><span>${esc(t)}</span></div>`).join('')+(r.html||'');
+$('#vals').innerHTML=r.vals.length?'<table>'+r.vals.map(([l,v,u])=>`<tr><td>${esc(l)}</td><td class="n">${esc(v)}</td><td>${esc(u)}</td></tr>`).join('')+'</table>':'<p class="hint">See the table above.</p>';
+$('#peaks').innerHTML='<table><tr><th>Quantity</th><th>max</th><th>at t</th><th>min</th><th>at t</th></tr>'+m.plots.flatMap(([n,u,ser])=>ser.map(([k])=>{const s=S.st[k];return `<tr><td>${esc(ser.length>1?k:n)} <span style="color:var(--muted)">${esc(u)}</span></td><td class="n">${fs(s.mx)}</td><td class="n">${ft(s.tx,2)}</td><td class="n">${fs(s.mn)}</td><td class="n">${ft(s.tn,2)}</td></tr>`})).join('')+'</table>';
+$('#eqs').textContent=r.eqs}
+function renderCtls(){const m=M[S.id],P=PV[S.id],HD=((OV[S.id]||{}).hide||[]),row=([k,l,mn,mx,st,,u])=>{const hc=k!=='T'&&HD.includes(k)?' dh':'',hk=k!=='T'?` data-hidk="${k}"`:'',ed=k!=='T'?` data-ed="l:${S.id}:${k}"`:'';return u==='bool'?`<div class="card${hc}"${hk}><label class="chk"><input type="checkbox" id="b-${k}" data-k="${k}" ${P[k]?'checked':''}> <span${ed}>${esc(l)}</span></label></div>`:`<div class="card ctl${hc}"${hk}><label for="n-${k}"${ed}>${esc(l)}</label><span class="num"><input type="number" id="n-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}">${esc(u)}</span><input type="range" id="r-${k}" data-k="${k}" aria-label="${esc(l)}" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"></div>`};
+$('#ctls').innerHTML=effParams(S.id,1).map(row).join('');decorate();$('#tctl').innerHTML=row(['T','Duration',.5,60,.5,0,'s'])}
+function syncCtls(){const P=PV[S.id];for(const k in P){const a=document.getElementById('n-'+k),b=document.getElementById('r-'+k),cb=document.getElementById('b-'+k);if(a&&document.activeElement!==a)a.value=P[k];if(b)b.value=P[k];if(cb)cb.checked=!!P[k]}}
+function select(id){if(!M[id])id=ids[0];S.id=id;const m=M[id];document.querySelectorAll('#chap .tab').forEach(b=>{const on=b.dataset.id===id;b.setAttribute('aria-current',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})});$('#mtitle').textContent=m.name;$('#mhint').textContent=m.hint;$('#mtitle').dataset.ed='t:'+id+':name';$('#mhint').dataset.ed='t:'+id+':hint';$('#tnote').dataset.ed='t:'+id+':note';
+$('#ex').innerHTML='<option value="">Examples…</option>'+m.presets.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+renderKey();setBlind(false);showNote();S.zoom=1;$('#zoom').hidden=!m.zoom;$('#zv').textContent='1×';
+renderCtls();full();renderLearn();try{localStorage.setItem('motionstudio-tab',id)}catch(e){}}
+function changed(k){const m=M[S.id];syncCtls();if(m.nore&&k==='drag'){renderRes();return}
+if(m.live&&S.tc>0&&k!=='v0'&&k!=='T'){simulate(S.i);seek(S.tc);renderRes();return}full()}
+
+addEventListener('hashchange',()=>route());
+$('#ex').addEventListener('change',e=>{const i=e.target.value;if(i==='')return;Object.assign(PV[S.id],M[S.id].presets[i][1]);syncCtls();full();e.target.value=''});
+$('#app').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const pr=k==='T'?['T','',.5,60]:effParams(S.id).find(q=>q[0]===k);if(!pr)return;let v=e.target.type==='checkbox'?(e.target.checked?1:0):parseFloat(e.target.value);if(!isFinite(v))return;PV[S.id][k]=clamp(v,pr[2],pr[3]);changed(k)});
+document.querySelectorAll('.sec>h3>button[aria-label=Collapse]').forEach(b=>b.addEventListener('click',()=>{const s=b.closest('.sec');s.classList.toggle('shut');b.textContent=s.classList.contains('shut')?'+':'−'}));
+$('#rclose').addEventListener('click',()=>$('#app').classList.add('nor'));$('#ropen').addEventListener('click',()=>$('#app').classList.remove('nor'));
+[['o-vec','vec'],['o-comp','comp'],['o-trail','trail'],['o-lab','lab']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{S[k]=e.target.checked}));
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;$('#work').className='work'+(S.view==='both'?'':' '+S.view);document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)};
+$('#csv').addEventListener('click',()=>{const m=M[S.id],keys=m.plots.flatMap(p=>p[2].map(s=>s[0])),rows=['t,'+keys.join(',')].concat(S.fr.map(f=>[f.t.toFixed(4),...keys.map(k=>+f.r[k].toPrecision(6))].join(',')));try{navigator.clipboard.writeText(rows.join('\n')).then(()=>toast('Copied '+S.fr.length+' rows as CSV'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}});
+function fullscreen(){const el=$('.center');try{if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#fs').addEventListener('click',fullscreen);document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+$('#helpb').addEventListener('click',()=>$('#help').classList.add('on'));$('#hclose').addEventListener('click',()=>$('#help').classList.remove('on'));$('#help').addEventListener('click',e=>{if(e.target.id==='help')$('#help').classList.remove('on')});
+
+const PLAY='<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="#fff"/></svg>Run',PAUSE='<svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" fill="#fff"/><rect x="12" y="3" width="4" height="14" fill="#fff"/></svg>Pause',RE='<svg viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1-6.6 4.7" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M2 3v5h5z" fill="#fff"/></svg>Replay';
+function sync(){const end=S.fr[S.fr.length-1].t,atEnd=S.tc>=end-1e-9&&S.tc>0;$('#play').innerHTML=S.play?PAUSE:atEnd?RE:PLAY;$('#play').setAttribute('aria-label',S.play?'Pause':atEnd?'Replay':'Start');if(document.activeElement!==$('#tval'))$('#tval').value=S.tc.toFixed(2);$('#scrub').value=end>0?Math.round(S.tc/end*1000):0;
+const f=S.fr[S.i],m=M[S.id];$('#reads').innerHTML=m.plots.slice(0,4).map(([n,u,ser])=>`<span>${subHTML(ser.length>1?ser[0][0]:n.split(' ')[0])} <b>${esc(fs(f.r[ser[0][0]]))}</b> ${esc(u)}</span>`).join('')}
+$('#play').addEventListener('click',()=>{const end=S.fr[S.fr.length-1].t;if(S.play){S.play=false}else{if(S.tc>=end-1e-9)seek(0);S.play=true}sync()});
+const stepT=d=>{S.play=false;seek(S.tc+d);sync()};
+$('#back').addEventListener('click',()=>stepT(-.05));$('#fwd').addEventListener('click',()=>stepT(.05));
+$('#scrub').addEventListener('input',e=>{S.play=false;seek(e.target.value/1000*S.fr[S.fr.length-1].t);sync()});
+$('#tval').addEventListener('change',e=>{S.play=false;seek(+e.target.value||0);sync()});
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||document.activeElement.isContentEditable||$('#tour').classList.contains('on')&&e.key!=='Escape')return;if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight'){e.preventDefault();stepT(.05)}else if(e.key==='ArrowLeft'){e.preventDefault();stepT(-.05)}else if(e.key==='Home'){stepT(-1e9)}else if(e.key==='f'||e.key==='F')fullscreen();else if(e.key==='p'||e.key==='P')$('#pin').click();else if(e.key==='Escape'){$('#help').classList.remove('on');tour(false)}});
+
+const pos=(e,cv)=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+sim.addEventListener('pointerdown',e=>{const m=M[S.id],[x,y]=pos(e,sim);if(!(m.pick&&m.pick(x,y)))return;S.drag=true;try{sim.setPointerCapture(e.pointerId)}catch(_){}sim.style.cursor='grabbing';m.grab&&m.grab();m.drag(x,y);changed('drag')});
+sim.addEventListener('pointermove',e=>{const m=M[S.id],[x,y]=pos(e,sim);if(S.drag){m.drag(x,y);changed('drag')}else sim.style.cursor=m.pick&&m.pick(x,y)?'grab':'default'});
+const endDrag=()=>{if(!S.drag)return;S.drag=false;sim.style.cursor='default';const m=M[S.id];m.drop&&m.drop();renderRes()};
+sim.addEventListener('wheel',e=>{if(!M[S.id].zoom)return;e.preventDefault();setZoom(S.zoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+sim.addEventListener('pointerup',endDrag);sim.addEventListener('pointercancel',endDrag);
+let pdrag=false;const pscrub=e=>{const [x,y]=pos(e,pc),b=(S.pb||[]).find(b=>x>=b.x0-4&&x<=b.x1+4&&y>=b.y0&&y<=b.y1);if(b){S.play=false;seek((x-b.x0)/(b.x1-b.x0)*b.T);sync()}};
+pc.addEventListener('pointerdown',e=>{pdrag=true;try{pc.setPointerCapture(e.pointerId)}catch(_){}pscrub(e)});pc.addEventListener('pointermove',e=>{if(pdrag)pscrub(e)});pc.addEventListener('pointerup',()=>{pdrag=false});
+
+function drawPlots(){const m=M[S.id],{c,W,H}=fit(pc),ps=m.plots,n=ps.length,cols=S.view==='plots'&&W>760&&n>2?2:1,rows=Math.ceil(n/cols),gw=W/cols,gh=H/rows,GH=S.ghost&&S.ghost.id===S.id?S.ghost.fr:null,T=Math.max(S.fr[S.fr.length-1].t,GH?GH[GH.length-1].t:0,1e-6),f=S.fr[S.i];S.pb=[];
+ps.forEach(([nm,u,ser],k)=>{const bx=(k%cols)*gw,by=Math.floor(k/cols)*gh,L=bx+50,R=bx+gw-12,T0=by+40,B=by+gh-20;if(B-T0<20)return;
+let mx=-Infinity,mn=Infinity;for(const [key] of ser){mx=Math.max(mx,S.st[key].mx);mn=Math.min(mn,S.st[key].mn);if(GH)for(const g of GH){const v=g.r[key];if(isFinite(v)){if(v>mx)mx=v;if(v<mn)mn=v}}}mx=Math.max(mx,0);mn=Math.min(mn,0);if(mx-mn<1e-9){mx+=1;mn-=1}const pd=(mx-mn)*.08;mx+=pd;if(mn<0)mn-=pd;const X=t=>L+(R-L)*t/T,Y=v=>B-(v-mn)/(mx-mn)*(B-T0);
+c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(bx+6.5,by+6.5,gw-13,gh-13);
+label(c,nm,bx+14,by+19,C.ink,'left',13);const v0=f.r[ser[0][0]];label(c,(ser.length>1?ser[0][0]+' = ':'')+fs(v0)+' '+u,R,by+19,C.ink,'right',12,MONO);
+label(c,'max '+fs(S.st[ser[0][0]].mx)+'  min '+fs(S.st[ser[0][0]].mn),R,by+33,C.muted,'right',11,MONO);
+c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(L,T0,R-L,B-T0);line(c,[[L,Y(0)],[R,Y(0)]],C.muted,1);
+label(c,fs(mx),L-4,T0+6,C.muted,'right',11,MONO);label(c,fs(mn),L-4,B-6,C.muted,'right',11,MONO);if(mn<0&&mx>0)label(c,'0',L-4,Y(0),C.muted,'right',11,MONO);
+label(c,'0',L,B+10,C.muted,'center',11,MONO);label(c,ft(T,2)+' s',R,B+10,C.muted,'right',11,MONO);
+const step=Math.max(1,Math.floor(S.fr.length/Math.max(50,(R-L))));if(GH)for(const [key,col] of ser){const gp=GH.map(g=>[X(g.t),Y(g.r[key])]);c.save();c.globalAlpha=.55;line(c,gp,C[col],1.6,[6,5]);c.restore()}
+for(const [key,col] of ser){const pts=[];for(let i=0;i<S.fr.length;i+=step)pts.push([X(S.fr[i].t),Y(S.fr[i].r[key])]);const l=S.fr[S.fr.length-1];pts.push([X(l.t),Y(l.r[key])]);line(c,pts,C[col],2)}
+line(c,[[X(f.t),T0],[X(f.t),B]],C.F,1.2);for(const [key,col] of ser)dot(c,X(f.t),Y(f.r[key]),3.5,C[col]);
+S.pb.push({x0:L,x1:R,y0:by,y1:by+gh,T})})}
+
+function draw(){const m=M[S.id],f=S.fr[S.i],{c,W,H}=fit(sim);let st='';try{st=m.draw(c,W,H,PV[S.id],clone(f.st),f.t)||''}catch(err){console.error(err)}if(st!==S.lastSt){S.lastSt=st;$('#status').innerHTML=subHTML(st)}try{drawPlots()}catch(err){console.error(err)}}
+let last=performance.now(),rd=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(S.play){const end=S.fr[S.fr.length-1].t;seek(S.tc+dt*S.speed);if(S.tc>=end-1e-9)S.play=false}
+draw();if(now-rd>80){rd=now;sync()}requestAnimationFrame(frame)}
+window.__uiReady=1;applyUI();applyRep();
+let start=ids[0];try{start=localStorage.getItem('motionstudio-tab')||start}catch(e){}if(!modeIds().includes(start))start=modeIds()[0];
+if(location.hash.includes('&s='))route();else select(M[location.hash.slice(1)]?location.hash.slice(1):start);
+requestAnimationFrame(frame);
+try{if(!localStorage.getItem('motionstudio-toured'))setTimeout(()=>tour(true),600)}catch(e){}
+}
+</script>
+</body>
+</html>
