@@ -169,6 +169,7 @@ body.design .ans[hidden]{display:block}body.design #tnote[hidden]{display:block}
 <label class="chk"><input type="checkbox" id="o-comp"> Vector components</label>
 <label class="chk"><input type="checkbox" id="o-trail" checked> Trail / path</label>
 <label class="chk"><input type="checkbox" id="o-lab" checked> Labels on vectors</label>
+<label class="chk"><input type="checkbox" id="o-vt" checked> Live values at points</label>
 </section>
 </aside>
 <main class="center">
@@ -246,8 +247,19 @@ function ball(c,x,y,r,col){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.
 function ground(c,x0,y,x1){c.fillStyle='#e9eef5';c.fillRect(x0,y,x1-x0,4000);c.save();c.beginPath();c.rect(x0,y,x1-x0,16);c.clip();c.strokeStyle='#9aa8bc';c.lineWidth=1.2;c.beginPath();for(let x=x0-20-((x0%14)+14)%14;x<x1+20;x+=14){c.moveTo(x,y+16);c.lineTo(x+14,y)}c.stroke();c.restore();line(c,[[x0,y],[x1,y]],C.ink,2.5)}
 function bars(c,x,y,w,h,items,max,title){label(c,title,x+w/2,y-12,C.muted,'center',12);const n=items.length,bw=(w-(n-1)*8)/n;items.forEach(([v,col,n2],i)=>{const xx=x+i*(bw+8),hh=h*clamp(v/max,0,1);c.fillStyle='#fff';c.fillRect(xx,y,bw,h);c.strokeStyle=C.ink;c.lineWidth=1.2;c.strokeRect(xx,y,bw,h);c.fillStyle=col;c.fillRect(xx,y+h-hh,bw,hh);label(c,n2,xx+bw/2,y+h+13,col,'center',12)})}
 const ck=(ok,t)=>[ok,t];
+let TAGS=[];
+function tagAt(x,y,rows){if(S.vt&&isFinite(x)&&isFinite(y))TAGS.push([x,y,rows.filter(r=>r&&isFinite(r[1]))])}
+function drawTags(c,W,H){const placed=[],sz=12,lh=17,pad=7;
+for(const [x,y,rows] of TAGS){if(!rows.length)continue;const tx=rows.map(([n,v,u])=>n+' = '+fs(v)+(u?' '+u:''));c.font=`600 ${sz}px ${FONT}`;const w=Math.max(...tx.map(t=>c.measureText(t.replace(/_/g,'')).width))+pad*2,h=rows.length*lh+pad*2-4;
+const cand=[[x+20,y-20-h],[x-20-w,y-20-h],[x+20,y+20],[x-20-w,y+20],[x+34,y-h/2],[x-34-w,y-h/2]];let best=null,bs=1e9;
+for(const [bx,by] of cand){const ox=Math.max(0,-bx)+Math.max(0,bx+w-W)+Math.max(0,-by)+Math.max(0,by+h-H);let ov=0;for(const q of placed){const ix=Math.min(bx+w,q[0]+q[2])-Math.max(bx,q[0]),iy=Math.min(by+h,q[1]+q[3])-Math.max(by,q[1]);if(ix>0&&iy>0)ov+=ix*iy}const sc=ox*50+ov;if(sc<bs){bs=sc;best=[bx,by]}if(sc===0)break}
+let [bx,by]=best;bx=clamp(bx,2,W-w-2);by=clamp(by,2,H-h-2);placed.push([bx,by,w,h]);
+const ex=clamp(x,bx,bx+w),ey=clamp(y,by,by+h);c.save();c.strokeStyle='rgba(20,33,61,.45)';c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
+c.shadowColor='rgba(15,39,71,.18)';c.shadowBlur=8;c.shadowOffsetY=2;c.fillStyle='rgba(255,255,255,.94)';rrect(c,bx,by,w,h,7);c.fill();c.shadowColor='transparent';c.strokeStyle='rgba(15,39,71,.22)';c.stroke();c.restore();
+tx.forEach((t,i)=>label(c,t,bx+pad,by+pad+lh/2-2+i*lh,rows[i][3]||C.ink,'left',sz,FONT))}
+TAGS=[]}
 
-const S={id:'kin',fr:[],i:0,tc:0,play:false,speed:1,drag:false,vec:true,comp:false,trail:true,lab:true,view:'both'};
+const S={id:'kin',fr:[],i:0,tc:0,play:false,speed:1,drag:false,vec:true,vt:true,comp:false,trail:true,lab:true,view:'both'};
 const M={};
 const trail=fn=>S.fr.slice(0,S.i+1).map(fn);
 const frAt=t=>S.fr[clamp(Math.round(t*120),0,S.fr.length-1)];
@@ -268,7 +280,7 @@ line(c,[[0,v.oy],[W,v.oy]],C.line,1.5);line(c,[[v.ox,0],[v.ox,H]],C.line,1.5);la
 if(S.trail){line(c,S.fr.map(f=>[X(f.r.x),Y(f.r.y)]),C.muted,1.2,[5,6]);line(c,trail(f=>[X(f.r.x),Y(f.r.y)]),C.V,3);for(let k=0;k*.5<=t+1e-9;k++){const f=frAt(k*.5);dot(c,X(f.r.x),Y(f.r.y),3.5,C.ink)}}
 const px=X(s.x),py=Y(s.y);
 if(t>0&&S.vec){arrow(c,px,py,s.vx*v.kv,-s.vy*v.kv,C.V,'v',3.5);arrow(c,px,py,P.ax*v.ka,-P.ay*v.ka,C.A,'a',3);if(S.comp){arrow(c,px,py,s.vx*v.kv,0,C.V,'vₓ',1.5,1);arrow(c,px,py,0,-s.vy*v.kv,C.V,'vᵧ',1.5,1)}}
-ball(c,px,py,16,C.F);
+ball(c,px,py,16,C.F);tagAt(px,py,[['v',Math.hypot(s.vx,s.vy),'m/s',C.V],['a',Math.hypot(P.ax,P.ay),'m/s²',C.A],['x',s.x,'m'],['y',s.y,'m']]);
 const vt=[v.ox+P.v0x*v.kv,v.oy-P.v0y*v.kv],at=[v.ox+P.ax*v.ka,v.oy-P.ay*v.ka];this.tips=[[...vt,'v'],[...at,'a']];
 arrow(c,v.ox,v.oy,vt[0]-v.ox,vt[1]-v.oy,C.V,'v₀',t>0?2:3.5,t>0);handle(c,vt[0],vt[1],C.V);arrow(c,v.ox,v.oy,at[0]-v.ox,at[1]-v.oy,C.A,'a',t>0?2:3,t>0);handle(c,at[0],at[1],C.A);
 const sp=Math.hypot(s.vx,s.vy),d=s.vx*P.ax+s.vy*P.ay;return Math.hypot(P.ax,P.ay)<1e-9?'a = 0: velocity stays constant':sp<1e-6?'Momentarily at rest':Math.abs(d)<1e-6*sp?'a ⟂ v: only the direction changes right now':d>0?'a has a component along v: speeding up':'a has a component against v: slowing down'},
@@ -298,7 +310,7 @@ const d=[u[0]*Math.cos(r.al)+n[0]*Math.sin(r.al),u[1]*Math.cos(r.al)+n[1]*Math.s
 if(S.vec){arrow(c,bx,by,0,r.W*k,C.F,'mg');arrow(c,px,py,n[0]*r.N*k,n[1]*r.N*k,C.F,'N');arrow(c,px-u[0]*bp*.25,py-u[1]*bp*.25,u[0]*r.fr*k,u[1]*r.fr*k,C.F,'f');
 if(S.comp){arrow(c,bx,by,-u[0]*r.W*Math.sin(r.th)*k,-u[1]*r.W*Math.sin(r.th)*k,C.F,'mg sinθ',1.5,1);arrow(c,bx,by,-n[0]*r.W*Math.cos(r.th)*k,-n[1]*r.W*Math.cos(r.th)*k,C.F,'mg cosθ',1.5,1)}
 const ox=bx+n[0]*bp*1.3,oy=by+n[1]*bp*1.3;arrowC(c,ox,oy,u[0]*st.v*12,u[1]*st.v*12,180,C.V,'v');arrowC(c,ox+n[0]*28,oy+n[1]*28,u[0]*r.a*18,u[1]*r.a*18,180,C.A,'a')}
-arrow(c,bx,by,g.tip[0]-bx,g.tip[1]-by,C.P,'P',4);handle(c,g.tip[0],g.tip[1],C.P);this.g=g;
+tagAt(bx,by,[['v',st.v,'m/s',C.V],['a',r.a,'m/s²',C.A],['s',st.s,'m']]);arrow(c,bx,by,g.tip[0]-bx,g.tip[1]-by,C.P,'P',4);handle(c,g.tip[0],g.tip[1],C.P);this.g=g;
 return r.lift?'P lifts the block off the surface (N = 0)':r.rest?'At rest: static friction balances the push':Math.abs(r.a)<1e-9?'Constant velocity (net force = 0)':r.a*st.v>=0?'Speeding up':'Slowing down'},
 pick(x,y){const t=this.g&&this.g.tip;return !!t&&Math.hypot(x-t[0],y-t[1])<30},
 grab(){this.kf=this.g.k},drop(){this.kf=null},
@@ -327,7 +339,7 @@ c.fillStyle=C.E;rrect(c,ax-aW/2,ty-aH,aW,aH,5);c.fill();c.strokeStyle=C.ink;c.li
 if(S.vec){const k=110/Math.max(r.WA,r.WB,1);arrowC(c,ax+aW/2,ry+12,r.T*k,0,220,C.F,'T');arrowC(c,ax-aW/2,ty-4,r.f*k,0,220,C.F,'f');arrowC(c,ax,ty-aH,0,-r.WA*k,220,C.F,'N');arrowC(c,ax,ty-aH/2,0,r.WA*k,220,C.F,'m_A g');
 arrowC(c,bx-bs/2-14,by,0,-r.T*k,220,C.F,'T');arrowC(c,bx-bs/2-14,by,0,r.WB*k,220,C.F,'m_B g');
 const a=st.end?0:r.a;arrowC(c,ax,ty-aH-50,st.v*20,0,160,C.V,'v');arrowC(c,ax,ty-aH-80,a*20,0,160,C.A,'a');arrowC(c,bx+bs/2+22,by,0,st.v*20,160,C.V,'v');arrowC(c,bx+bs/2+50,by,0,a*20,160,C.A,'a')}
-return st.end?'A block reached the end of its travel':r.rest?'At rest: static friction holds the system':t===0?'Press play to release':r.a*st.v>=0?'Speeding up':'Slowing down'},
+tagAt(ax,ty-aH,[['v_A',st.v,'m/s',C.V],['a_A',st.end?0:r.a,'m/s²',C.A]]);tagAt(bx,by,[['v_B',st.v,'m/s',C.V],['T',r.T,'N',C.F]]);return st.end?'A block reached the end of its travel':r.rest?'At rest: static friction holds the system':t===0?'Press play to release':r.a*st.v>=0?'Speeding up':'Slowing down'},
 results(P){const r=pf(P,0),Ma=P.mA+P.mB,aF=(r.WB-P.uk*r.WA)/Ma,out={checks:[],vals:[['m_B g (pull)',fs(r.WB),'N'],['μs m_A g (holding limit)',fs(P.us*r.WA),'N'],['a while B moves down',fs(aF),'m/s²'],['T while B moves down',fs(P.mB*(G-aF)),'N'],['a while B moves up',fs((r.WB+P.uk*r.WA)/Ma),'m/s²']],eqs:'A:  T + f = m_A a     (f = −μk m_A g sign v)\nB:  m_B g − T = m_B a\n⇒ a = (m_B g + f) / (m_A + m_B)'};
 if(P.v0===0)out.checks.push(r.rest?ck(true,'m_B g ≤ μs m_A g: friction holds the system at rest, T = m_B g.'):ck(false,'m_B g > μs m_A g: the system accelerates.'));else out.checks.push(ck(null,'Starts with v₀ = '+fs(P.v0)+' m/s.'));out.checks.push(ck(null,'T < m_B g whenever B accelerates downward.'));return out}};
 
@@ -349,7 +361,7 @@ let top=S.fr[0];for(const f of S.fr)if(f.r.y>top.r.y)top=f;if(top.r.y>0){line(c,
 const bx=X(s.x),by=Y(s.y),q=this.nt(P,s);
 if(S.vec&&q.v>.05&&!s.end){if(q.an>1e-9&&q.rho*sc<W*2){c.save();c.strokeStyle=C.muted;c.setLineDash([4,5]);c.lineWidth=1.2;c.beginPath();c.arc(bx+q.anx/q.an*q.rho*sc,by-q.any/q.an*q.rho*sc,q.rho*sc,0,7);c.stroke();c.restore()}
 const ka=90/Math.max(Math.hypot(q.ax,q.ay),P.g,1),kv=110/Math.max(P.v0,5);arrow(c,bx,by,q.ax*ka,-q.ay*ka,C.A,'a',3);arrow(c,bx,by,q.at*q.tx*ka,-q.at*q.ty*ka,C.A,'aₜ',2,1);arrow(c,bx,by,q.anx*ka,-q.any*ka,C.A,'aₙ',2,1);arrow(c,bx,by,s.vx*kv,-s.vy*kv,C.V,'v',3.5);if(S.comp){arrow(c,bx,by,s.vx*kv,0,C.V,'vₓ',1.5,1);arrow(c,bx,by,0,-s.vy*kv,C.V,'vᵧ',1.5,1)}}
-ball(c,bx,by,16,C.F);
+ball(c,bx,by,16,C.F);tagAt(bx,by,[['v',q.v,'m/s',C.V],['a_t',q.at,'m/s²',C.A],['a_n',q.an,'m/s²',C.A],['h',s.y,'m']]);
 const k=(S.drag&&this.kk)?this.kk:Math.min(W,H)*.3/Math.max(P.v0,20);this.kk=k;this.tip=[X(0)+P.v0*Math.cos(th)*k,Y(0)-P.v0*Math.sin(th)*k];arrow(c,X(0),Y(0),this.tip[0]-X(0),this.tip[1]-Y(0),C.P,'v₀',3);handle(c,this.tip[0],this.tip[1],C.P);this.o=[X(0),Y(0)];
 return s.end?'Landed':q.rho<Infinity?'ρ = '+fs(q.rho)+' m (dashed circle of curvature)':''},
 pick(x,y){return !!this.tip&&Math.hypot(x-this.tip[0],y-this.tip[1])<30},
@@ -376,7 +388,7 @@ const px=X(er[0]*s.r),py=Y(er[1]*s.r);c.save();c.translate(px,py);c.rotate(-s.th
 const vr=s.rd,vt=s.r*s.w,ar=P.rdd-s.r*s.w*s.w,at=s.r*P.al+2*s.rd*s.w,kv=Math.min(40,120/Math.max(Math.hypot(vr,vt),1)),ka=Math.min(22,130/Math.max(Math.hypot(ar,at),1)),V=(a,b,k)=>[(er[0]*a+et[0]*b)*k,-(er[1]*a+et[1]*b)*k];
 if(S.vec){arrow(c,px,py,er[0]*40,-er[1]*40,C.ink,'eᵣ',2);arrow(c,px,py,et[0]*40,-et[1]*40,C.ink,'e_θ',2);let d;
 if(S.comp){d=V(vr,0,kv);arrow(c,px,py,d[0],d[1],C.V,'ṙ',2,1);d=V(0,vt,kv);arrow(c,px,py,d[0],d[1],C.V,'rθ̇',2,1);d=V(ar,0,ka);arrow(c,px,py,d[0],d[1],C.A,'aᵣ',2,1);d=V(0,at,ka);arrow(c,px,py,d[0],d[1],C.A,'a_θ',2,1)}
-d=V(vr,vt,kv);arrow(c,px,py,d[0],d[1],C.V,'v',3.5);d=V(ar,at,ka);arrow(c,px,py,d[0],d[1],C.A,'a',3.5)}
+d=V(vr,vt,kv);arrow(c,px,py,d[0],d[1],C.V,'v',3.5);d=V(ar,at,ka);arrow(c,px,py,d[0],d[1],C.A,'a',3.5)}tagAt(px,py,[['r',s.r,'m'],['v',Math.hypot(vr,vt),'m/s',C.V],['a',Math.hypot(ar,at),'m/s²',C.A]]);
 return 'θ = '+ft(((s.th/D2R)%360+360)%360,0)+'°   (turn on “Vector components” to see vᵣ, v_θ, aᵣ, a_θ)'},
 results(P){const out={checks:[ck(null,'−rθ̇² always points inward (centripetal).'),ck(null,'2ṙθ̇ (Coriolis) appears only when r and θ change together.')],vals:[['Initial vᵣ = ṙ',fs(P.rd0),'m/s'],['Initial v_θ = rθ̇',fs(P.r0*P.w0),'m/s'],['Initial aᵣ',fs(P.rdd-P.r0*P.w0**2),'m/s²'],['Initial a_θ',fs(P.r0*P.al+2*P.rd0*P.w0),'m/s²'],['Initial Coriolis 2ṙθ̇',fs(2*P.rd0*P.w0),'m/s²']],eqs:'v = ṙ eᵣ + rθ̇ e_θ\na = (r̈ − rθ̇²) eᵣ + (rθ̈ + 2ṙθ̇) e_θ\nThe collar bounces between r = 0.4 m and 4 m.'};return out}};
 
@@ -396,7 +408,7 @@ const sx=bx-bw/2,n=14,yc=fy-bw/2,amp=12,pts=[[wx,yc]];for(let i=1;i<n;i++)pts.pu
 c.fillStyle=C.E;rrect(c,sx,fy-bw,bw,bw,6);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();label(c,P.m+' kg',bx,fy-bw/2,C.ink,'center',13);
 const a=(-P.k*s.x-P.c*s.v)/P.m,wn=Math.sqrt(P.k/P.m),E0=.5*P.k*P.x0**2+.5*P.m*P.v0**2,vm=Math.max(Math.sqrt(2*E0/P.m),.1),am=Math.max(vm*wn,1e-6),kf=110/Math.max(Math.sqrt(2*E0*P.k),1e-6);this.bx=bx;this.by=fy-bw/2;this.sc=sc;this.x0=x0;this.bw=bw;
 if(S.vec){arrowC(c,bx,fy-bw-30,-P.k*s.x*kf,0,200,C.F,'−kx');arrowC(c,bx,fy-bw-58,-P.c*s.v*kf,0,200,C.F,'−cv',2);arrowC(c,bx,fy-bw-90,s.v/vm*110,0,200,C.V,'v');arrowC(c,bx,fy-bw-120,a/am*110,0,200,C.A,'a')}
-if(t===0)handle(c,bx,fy-bw/2,C.P);
+tagAt(bx,fy-bw,[['x',s.x,'m'],['v',s.v,'m/s',C.V],['a',a,'m/s²',C.A]]);if(t===0)handle(c,bx,fy-bw/2,C.P);
 const T=.5*P.m*s.v*s.v,V=.5*P.k*s.x*s.x;bars(c,16,44,Math.min(170,W*.3),H*.3,[[T,C.E,'T'],[V,C.V,'V'],[Math.max(0,E0-T-V),C.F,'lost']],Math.max(E0,1e-9),'Energy');return ''},
 pick(x,y){return S.tc===0&&this.bx!=null&&Math.abs(x-this.bx)<this.bw*.7&&Math.abs(y-this.by)<this.bw*.7},
 drag(x){PV.spring.x0=+clamp((x-this.x0)/this.sc,-1.4,1.4).toFixed(2)},
@@ -420,7 +432,7 @@ draw(c,W,H,P,s,t){const sc=(W-30)/26,X=x=>W/2+x*sc,ry=H*.7;this.tips=[];ground(c
 const hf=S.fr.find(f=>f.st.hit);if(hf&&t>=hf.t&&t<hf.t+.25){const cxp=X((hf.r.x1+hf.r.x2)/2),k=(t-hf.t)/.25;c.save();c.globalAlpha=1-k;for(let i=0;i<8;i++){const a=i*Math.PI/4;line(c,[[cxp+Math.cos(a)*(10+30*k),ry-40+Math.sin(a)*(10+30*k)],[cxp+Math.cos(a)*(20+40*k),ry-40+Math.sin(a)*(20+40*k)]],C.E,3)}c.restore()}
 const kv=(S.drag&&this.kv)?this.kv:Math.min(14,sc*.9,W*.25/Math.max(Math.abs(P.u1),Math.abs(P.u2),5));this.kv=kv;
 [[s.x1,P.m1,C.V,s.v1,'₁'],[s.x2,P.m2,C.E,s.v2,'₂']].forEach(([x,m,col,v,n],i)=>{const h=msz(m,40,2,20,110),w=CW*sc;c.fillStyle=col;rrect(c,X(x)-w/2,ry-h-8,w,h,6);c.fill();c.strokeStyle=C.ink;c.lineWidth=1.5;c.stroke();[-.28,.28].forEach(kk=>dot(c,X(x)+kk*w,ry-4,6,C.ink));label(c,'m'+n+' = '+m+' kg',X(x),ry-h-22,C.ink,'center',13);
-const ty=ry-h-52;if(S.vec||t===0)arrow(c,X(x),ty,v*kv,0,col,ft(v,1)+' m/s',3.5);if(t===0){this.tips.push([X(x)+v*kv,ty,i,X(x)]);handle(c,X(x)+v*kv,ty,col)}});
+tagAt(X(x)+w/2,ry-h/2-8,[['p'+n,m*v,'kg·m/s',col]]);const ty=ry-h-52;if(S.vec||t===0)arrow(c,X(x),ty,v*kv,0,col,ft(v,1)+' m/s',3.5);if(t===0){this.tips.push([X(x)+v*kv,ty,i,X(x)]);handle(c,X(x)+v*kv,ty,col)}});
 const p1=P.m1*s.v1,p2=P.m2*s.v2,pm=Math.max(Math.abs(P.m1*P.u1)+Math.abs(P.m2*P.u2),1),bw=Math.min(W*.4,300),bx=W/2,yb=46;label(c,'momentum p = mv (kg·m/s)',bx,yb-14,C.muted,'center',12);line(c,[[bx,yb-2],[bx,yb+62]],C.muted,1);
 [[p1,C.V,'p₁'],[p2,C.E,'p₂'],[p1+p2,C.ink,'total']].forEach(([pv,col,n],i)=>{const w=pv/pm*bw/2;c.fillStyle=col;c.fillRect(Math.min(bx,bx+w),yb+i*20,Math.abs(w),14);label(c,n+' '+ft(pv,1),pv>=0?bx-8:bx+8,yb+i*20+7,col,pv>=0?'right':'left',12,MONO)});
 return P.u1<=P.u2?'u₁ ≤ u₂: the carts never meet':s.hit?'After impact':'Before impact'},
@@ -448,7 +460,7 @@ c.fillStyle=C.muted;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox-16,oy-26);c.lineTo
 line(c,[[ox,oy],E],C.E,msz(P.m,12,2,5,28));dot(c,ox,oy,6,C.ink);dot(c,Gp[0],Gp[1],5,C.ink);label(c,'O',ox-18,oy+4,C.ink);label(c,'G',Gp[0]+14,Gp[1]-10,C.ink);
 if(S.vec){const k=80/(P.m*G),ka=60/G,an=s.w*s.w*P.L/2,at=q.al*P.L/2;arrowC(c,Gp[0],Gp[1],0,P.m*G*k,200,C.F,'mg');arrowC(c,ox,oy,q.Rx*k,-q.Ry*k,240,C.F,'R');if(S.comp){arrowC(c,ox,oy,q.Rx*k,0,240,C.F,'Rₓ',1.5,1);arrowC(c,ox,oy,0,-q.Ry*k,240,C.F,'Rᵧ',1.5,1)}
 arrowC(c,Gp[0],Gp[1],-sn*an*ka,-cs*an*ka,160,C.A,'aₙ',2.5);arrowC(c,Gp[0],Gp[1],cs*at*ka,-sn*at*ka,160,C.A,'aₜ',2.5)}
-if(t===0)handle(c,E[0],E[1],C.P);return 'ω = '+ft(s.w)+' rad/s   α = '+ft(q.al)+' rad/s²   |R| = '+ft(Math.hypot(q.Rx,q.Ry),1)+' N'},
+tagAt(E[0],E[1],[['ω',s.w,'rad/s'],['α',q.al,'rad/s²'],['v_end',Math.abs(s.w)*P.L,'m/s',C.V]]);if(t===0)handle(c,E[0],E[1],C.P);return 'ω = '+ft(s.w)+' rad/s   α = '+ft(q.al)+' rad/s²   |R| = '+ft(Math.hypot(q.Rx,q.Ry),1)+' N'},
 pick(x,y){return S.tc===0&&!!this.E&&Math.hypot(x-this.E[0],y-this.E[1])<28},
 drag(x,y){const [ox,oy]=this.o;PV.pend.b=Math.round(Math.atan2(x-ox,y-oy)/D2R)},
 results(P){const I=P.m*P.L**2/3,b=P.b*D2R,E=.5*I*P.w0**2+P.m*G*P.L/2*(1-Math.cos(b)),wb=Math.sqrt(2*E/I),need=P.m*G*P.L,q0=pq(P,b,P.w0),out={checks:[],vals:[['I_O = mL²/3',fs(I),'kg·m²'],['α at release',fs(q0.al),'rad/s²'],['ω at the bottom (energy)',fs(wb),'rad/s'],['Pin reaction at release',fs(Math.hypot(q0.Rx,q0.Ry)),'N'],['Small-swing period 2π√(2L/3g)',fs(2*Math.PI*Math.sqrt(2*P.L/(3*G))),'s']],eqs:'ΣM_O = I_O α:  −mg (L/2) sinθ = (mL²/3) α\naₙ = ω² L/2 (toward O)   aₜ = α L/2\nR + m g = m a_G   (pin reaction)'};
@@ -473,7 +485,7 @@ const vel=(rx,ry)=>[P.vG+w*ry,-w*rx],kv=Math.min(26,Rp*.9/Math.max(Math.abs(P.vG
 if(S.vec){for(let i=0;i<12;i++){const a=i*Math.PI/6,rx=P.R*Math.cos(a),ry=P.R*Math.sin(a),v=vel(rx,ry);arrow(c,cx+rx*sc,cy-ry*sc,v[0]*kv,-v[1]*kv,C.V,'',2.2)}arrow(c,cx,cy,P.vG*kv,0,C.V,'v_G',3)}
 if(ic&&Math.abs(ic[1]-cy)<H*2){c.save();c.strokeStyle=C.F;c.globalAlpha=.3;c.lineWidth=1;c.beginPath();c.arc(ic[0],ic[1],Math.abs(ic[1]-cy),0,7);c.stroke();c.restore();dot(c,ic[0],ic[1],7,C.F);label(c,'IC',ic[0]+16,ic[1]-12,C.F,'left',14)}
 const pr=PV.wheel._p||[.35,.9];PV.wheel._p=pr;const ppx=cx+pr[0]*sc,ppy=cy-pr[1]*sc,vp=vel(pr[0],pr[1]);this.pp=[ppx,ppy];if(ic)line(c,[ic,[ppx,ppy]],C.P,1.2,[4,4]);arrow(c,ppx,ppy,vp[0]*kv,-vp[1]*kv,C.P,'v_P',3.5);dot(c,ppx,ppy,6,C.P);handle(c,ppx,ppy,C.P);
-const slip=P.vG-w*P.R;return !ic?'ω = 0: every point has the same velocity, IC at infinity':Math.abs(slip)<1e-9?'Contact point has zero velocity: rolling without slip':'Contact point slips at '+ft(slip)+' m/s'},
+tagAt(ppx,ppy,[['v_P',Math.hypot(vp[0],vp[1]),'m/s',C.P]]);tagAt(cx,cy,[['v_G',P.vG,'m/s',C.V],['ω',w,'rad/s']]);const slip=P.vG-w*P.R;return !ic?'ω = 0: every point has the same velocity, IC at infinity':Math.abs(slip)<1e-9?'Contact point has zero velocity: rolling without slip':'Contact point slips at '+ft(slip)+' m/s'},
 pick(x,y){return !!this.pp&&Math.hypot(x-this.pp[0],y-this.pp[1])<26},
 nore:true,
 drag(x,y){const [cx,cy,sc]=this.cxy,R=PV.wheel.R,b=1.5*Math.max(1,R);PV.wheel._p=[clamp((x-cx)/sc,-b,b),clamp((cy-y)/sc,-R,b)]},
@@ -497,7 +509,7 @@ const kv=70/Math.max(P.r*Math.abs(P.w),.3);
 if(S.vec){if(Math.abs(Math.cos(k.th))>1e-3){const IC=[X(k.xB),Y(k.xB*Math.tan(k.th))];if(Math.abs(IC[1]-oy)<H*3){line(c,[[ox,oy],IC],C.F,1.2,[4,4]);line(c,[B,IC],C.F,1.2,[4,4]);dot(c,IC[0],IC[1],7,C.F);label(c,'IC',IC[0]+14,IC[1]-12,C.F,'left')}}
 arrowC(c,A[0],A[1],k.vA[0]*kv,-k.vA[1]*kv,200,C.V,'v_A');arrowC(c,B[0],B[1]-30,k.vB*kv,0,200,C.V,'v_B');const mx=(k.A[0]+k.xB)/2,my=k.A[1]/2,vM=[k.vA[0]-k.wAB*(my-k.A[1]),k.vA[1]+k.wAB*(mx-k.A[0])];arrowC(c,X(mx),Y(my),vM[0]*kv,-vM[1]*kv,200,C.V,'v_M',2.5);
 if(S.comp){const vr=[vM[0]-k.vA[0],vM[1]-k.vA[1]];arrowC(c,X(mx),Y(my),vr[0]*kv,-vr[1]*kv,200,C.P,'v_M/A',1.5,1)}}
-if(t===0)handle(c,A[0],A[1],C.P);return 'θ = '+ft(((k.th/D2R)%360+360)%360,1)+'°   ω_AB = '+ft(k.wAB)+' rad/s'},
+tagAt(A[0],A[1],[['v_A',Math.hypot(k.vA[0],k.vA[1]),'m/s',C.V]]);tagAt(B[0],B[1],[['v_B',k.vB,'m/s',C.V],['a_B',k.aB,'m/s²',C.A]]);if(t===0)handle(c,A[0],A[1],C.P);return 'θ = '+ft(((k.th/D2R)%360+360)%360,1)+'°   ω_AB = '+ft(k.wAB)+' rad/s'},
 pick(x,y){return S.tc===0&&!!this.A&&Math.hypot(x-this.A[0],y-this.A[1])<26},
 drag(x,y){const [ox,oy]=this.o;PV.crank.th0=Math.round(((Math.atan2(oy-y,x-ox)/D2R)+360)%360)},
 results(P){const l=Math.max(P.l,P.r*1.05),out={checks:[],vals:[['Stroke = 2r',fs(2*P.r),'m'],['|v_A| = rω',fs(Math.abs(P.r*P.w)),'m/s'],['r / l',fs(P.r/l),''],['Crank period 2π/|ω|',P.w?fs(2*Math.PI/Math.abs(P.w)):'∞','s'],['Max ω_AB = rω/√(l²−r²)',fs(Math.abs(P.r*P.w)/Math.sqrt(l*l-P.r*P.r)),'rad/s']],eqs:'v_B = v_A + ω_AB × r_B/A\nIC of AB: line OA extended ∩ vertical through B\nx_B = r cosθ + √(l² − r² sin²θ)'};
@@ -555,7 +567,7 @@ if(P.vrel){const t1=[Cc[0]+k.vBx*kv,Cc[1]-k.vBy*kv];arrowC(c,Cc[0],Cc[1],k.vBx*k
 if(P.arel){const p1=[Cc[0]+k.aBx*ka,Cc[1]-k.aBy*ka],p2=[p1[0]+k.atx*ka,p1[1]-k.aty*ka];arrowC(c,Cc[0],Cc[1],k.aBx*ka,-k.aBy*ka,cap,C.A,'a_B',2,1);
 if(Math.hypot(k.atx,k.aty)*ka>3)arrowC(c,p1[0],p1[1],k.atx*ka,-k.aty*ka,cap,C.P,'α_BC × r_C/B',2.5);arrowC(c,p2[0],p2[1],k.anx*ka,-k.any*ka,cap,C.E,'−ω_BC² r_C/B',2.5);arrowC(c,Cc[0],Cc[1],k.aCx*ka,-k.aCy*ka,cap,C.A,'a_C',3.5);
 if(S.comp){arrowC(c,B[0],B[1],k.aBtx*ka,-k.aBty*ka,cap,C.A,'(a_B)t',1.5,1);arrowC(c,B[0],B[1],k.aBnx*ka,-k.aBny*ka,cap,C.A,'(a_B)n',1.5,1)}}
-return 'ω_BC = '+ft(k.w3)+' rad/s   ω_CD = '+ft(k.w4)+' rad/s   α_BC = '+ft(k.al3)+' rad/s²'+(s.flip&&P.swing?'   (motor reverses at each end of the swing)':'')},
+tagAt(B[0],B[1],[['v_B',Math.hypot(k.vBx,k.vBy),'m/s',C.V],['a_B',Math.hypot(k.aBx,k.aBy),'m/s²',C.A]]);tagAt(Cc[0],Cc[1],[['v_C',Math.hypot(k.vCx,k.vCy),'m/s',C.V],['a_C',Math.hypot(k.aCx,k.aCy),'m/s²',C.A],['ω_BC',k.w3,'rad/s'],['ω_CD',k.w4,'rad/s']]);return 'ω_BC = '+ft(k.w3)+' rad/s   ω_CD = '+ft(k.w4)+' rad/s   α_BC = '+ft(k.al3)+' rad/s²'+(s.flip&&P.swing?'   (motor reverses at each end of the swing)':'')},
 
 results(P){const g=fbClass(P),aE=fbAlpha(P),sg=fbSg(P),k=fbAt(P,0,-P.wAB,-aE,sg),lf=S.fr[S.fr.length-1],m=(x,y)=>fs(Math.hypot(x,y)),cw=w=>(w<0?'cw':w>0?'ccw':''),
 out={checks:[],vals:[],eqs:'v_C = v_B + ω_BC × r_C/B          (B as reference)\na_C = a_B + α_BC × r_C/B − ω_BC² r_C/B\nC on arm CD:  v_C = ω_CD × r_C/D\n              a_C = α_CD × r_C/D − ω_CD² r_C/D\nv_B = ω_AB L1   (a_B)t = α_AB L1   (a_B)n = ω_AB² L1'};
@@ -585,7 +597,7 @@ const vA=-P.L*sn*s.w,vB=P.L*cs*s.w,kv=140/Math.sqrt(3*G*P.L);
 if(S.vec){line(c,[A,IC],C.F,1.2,[4,4]);line(c,[B,IC],C.F,1.2,[4,4]);line(c,[Gp,IC],C.F,1,[2,4]);dot(c,IC[0],IC[1],7,C.F);label(c,'IC',IC[0]+14,IC[1]-12,C.F,'left');
 arrow(c,A[0],A[1],vA*kv,0,C.V,'v_A');arrow(c,B[0],B[1],0,-vB*kv,C.V,'v_B');const gx=-P.L/2*sn*s.w,gy=P.L/2*cs*s.w;arrow(c,Gp[0],Gp[1],gx*kv,-gy*kv,C.V,'v_G',2.5)}
 c.strokeStyle=C.muted;c.lineWidth=1.5;c.beginPath();c.arc(A[0],A[1],34,Math.PI,Math.PI+s.th,false);c.stroke();label(c,'θ = '+ft(s.th/D2R,1)+'°',A[0]-46,A[1]-14,C.muted,'right',13);
-if(t===0)handle(c,B[0],B[1],C.P);this.B=B;this.tf=[oy,sc];return s.end?'End B leaves the wall here (sin θ = ⅔ sin θ₀)':'The IC is the corner of the rectangle formed with the wall and floor'},
+tagAt(A[0],A[1],[['v_A',Math.abs(vA),'m/s',C.V]]);tagAt(B[0],B[1],[['v_B',Math.abs(vB),'m/s',C.V]]);tagAt(Gp[0],Gp[1],[['ω',Math.abs(s.w),'rad/s'],['v_G',Math.abs(s.w)*P.L/2,'m/s',C.V]]);if(t===0)handle(c,B[0],B[1],C.P);this.B=B;this.tf=[oy,sc];return s.end?'End B leaves the wall here (sin θ = ⅔ sin θ₀)':'The IC is the corner of the rectangle formed with the wall and floor'},
 pick(x,y){return S.tc===0&&!!this.B&&Math.hypot(x-this.B[0],y-this.B[1])<28},
 drag(x,y){const P=PV.ladder,[oy,sc]=this.tf;P.th0=Math.round(clamp(Math.asin(clamp((oy-y)/sc/P.L,0,1))/D2R,1,89))},
 results(P){const s0=Math.sin(P.th0*D2R),ts=Math.asin(2/3*s0),ws=Math.sqrt(3*G*(s0-Math.sin(ts))/P.L),lf=S.fr[S.fr.length-1],out={checks:[ck(true,'Energy: mg(L/2) sinθ₀ = mg(L/2) sinθ + ½ (mL²/3) ω²')],vals:[['Angle when B leaves wall',ft(ts/D2R,1),'°'],['ω at that moment',fs(ws),'rad/s'],['Time to leave wall',lf.st.end?fs(lf.t):'beyond duration','s'],['IC to G distance',fs(P.L/2),'m']],eqs:'IC = (L cosθ, L sinθ)\nv_A = L ω sinθ    v_B = L ω cosθ    v_G = ω L/2\nω² = 3g (sinθ₀ − sinθ) / L'};out.checks.push(ck(null,'G moves on a circle of radius L/2 about the corner (purple dotted path).'));return out}};
@@ -605,7 +617,7 @@ draw(c,W,H,P,st,t){const th=P.th*D2R,cs=Math.cos(th),sn=Math.sin(th),r=Math.min(
 c.fillStyle=C.grid;c.beginPath();c.moveTo(x0,y0);c.lineTo(bx,by);c.lineTo(x0,by);c.closePath();c.fill();line(c,[[0,by],[W,by]],C.ink,2);
 RB.forEach(([nm,k,col],i)=>{const off=i*gap,lx=x0+n[0]*off,ly=y0+n[1]*off;line(c,[[lx,ly],[lx+u[0]*TL*sc,ly+u[1]*TL*sc]],i?C.line:C.ink,i?1.5:2.5);
 const b=st.b[i],px=lx+u[0]*b.s*sc+n[0]*r,py=ly+u[1]*b.s*sc+n[1]*r;if(k===0){c.fillStyle=C[col];c.save();c.translate(px,py);c.rotate(th);c.fillRect(-r,-r,2*r,2*r);c.restore()}else{dot(c,px,py,r,C[col]);if(k===1)dot(c,px,py,r*.62,'#fff');line(c,[[px,py],[px+Math.cos(b.ph)*r,py+Math.sin(b.ph)*r]],C.ink,2)}
-const rs=rr(P,k);if(rs.slip&&b.tf<0&&b.s>0)label(c,'slipping',px,py-r-12,C.F,'center',12);if(b.tf>=0){const fi=S.fr.find(f=>f.st.b[i].tf>=0);label(c,nm+'  '+ft(fi?fi.t:t,2)+' s',lx+u[0]*TL*sc+n[0]*6-8,ly+u[1]*TL*sc+n[1]*6-r-8,C[col],'right',13)}});
+tagAt(px,py,[['v',b.v,'m/s',C[col]]]);const rs=rr(P,k);if(rs.slip&&b.tf<0&&b.s>0)label(c,'slipping',px,py-r-12,C.F,'center',12);if(b.tf>=0){const fi=S.fr.find(f=>f.st.b[i].tf>=0);label(c,nm+'  '+ft(fi?fi.t:t,2)+' s',lx+u[0]*TL*sc+n[0]*6-8,ly+u[1]*TL*sc+n[1]*6-r-8,C[col],'right',13)}});
 line(c,[[bx,by],[bx+n[0]*4*gap,by+n[1]*4*gap]],C.F,2,[5,4]);label(c,'finish',bx+n[0]*4*gap+4,by+n[1]*4*gap-12,C.F,'center',13);return 'Track length 6 m'},
 results(P){const th=P.th*D2R,out={checks:[],vals:[],eqs:'Rolling, no slip:  a = g sinθ / (1 + k),  I = k m R²\nNeeds μs ≥ k tanθ / (1 + k)\nSlipping:  a = g (sinθ − μ cosθ)'};
 const tbl=RB.map(([n,k],i)=>{const r=rr(P,k),fi=S.fr.find(f=>f.st.b[i].tf>=0);return [n,k,r,fi?fi.t:NaN]});
@@ -893,7 +905,7 @@ $('#ex').addEventListener('change',e=>{const i=e.target.value;if(i==='')return;O
 $('#app').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const pr=k==='T'?['T','',.5,60]:effParams(S.id).find(q=>q[0]===k);if(!pr)return;let v=e.target.type==='checkbox'?(e.target.checked?1:0):parseFloat(e.target.value);if(!isFinite(v))return;PV[S.id][k]=clamp(v,pr[2],pr[3]);changed(k)});
 document.querySelectorAll('.sec>h3>button[aria-label=Collapse]').forEach(b=>b.addEventListener('click',()=>{const s=b.closest('.sec');s.classList.toggle('shut');b.textContent=s.classList.contains('shut')?'+':'−'}));
 $('#rclose').addEventListener('click',()=>$('#app').classList.add('nor'));$('#ropen').addEventListener('click',()=>$('#app').classList.remove('nor'));
-[['o-vec','vec'],['o-comp','comp'],['o-trail','trail'],['o-lab','lab']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{S[k]=e.target.checked}));
+[['o-vec','vec'],['o-comp','comp'],['o-trail','trail'],['o-lab','lab'],['o-vt','vt']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{S[k]=e.target.checked}));
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;$('#work').className='work'+(S.view==='both'?'':' '+S.view);document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600)};
 $('#csv').addEventListener('click',()=>{const m=M[S.id],keys=m.plots.flatMap(p=>p[2].map(s=>s[0])),rows=['t,'+keys.join(',')].concat(S.fr.map(f=>[f.t.toFixed(4),...keys.map(k=>+f.r[k].toPrecision(6))].join(',')));try{navigator.clipboard.writeText(rows.join('\n')).then(()=>toast('Copied '+S.fr.length+' rows as CSV'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}});
@@ -935,7 +947,7 @@ for(const [key,col] of ser){const pts=[];for(let i=0;i<S.fr.length;i+=step)pts.p
 line(c,[[X(f.t),T0],[X(f.t),B]],C.F,1.2);for(const [key,col] of ser)dot(c,X(f.t),Y(f.r[key]),3.5,C[col]);
 S.pb.push({x0:L,x1:R,y0:by,y1:by+gh,T})})}
 
-function draw(){const m=M[S.id],f=S.fr[S.i],{c,W,H}=fit(sim);let st='';try{st=m.draw(c,W,H,PV[S.id],clone(f.st),f.t)||''}catch(err){console.error(err)}if(st!==S.lastSt){S.lastSt=st;$('#status').innerHTML=subHTML(st)}try{drawPlots()}catch(err){console.error(err)}}
+function draw(){const m=M[S.id],f=S.fr[S.i],{c,W,H}=fit(sim);let st='';TAGS=[];try{st=m.draw(c,W,H,PV[S.id],clone(f.st),f.t)||'';drawTags(c,W,H)}catch(err){console.error(err);TAGS=[]}if(st!==S.lastSt){S.lastSt=st;$('#status').innerHTML=subHTML(st)}try{drawPlots()}catch(err){console.error(err)}}
 let last=performance.now(),rd=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(S.play){const end=S.fr[S.fr.length-1].t;seek(S.tc+dt*S.speed);if(S.tc>=end-1e-9)S.play=false}
 draw();if(now-rd>80){rd=now;sync()}requestAnimationFrame(frame)}
